@@ -1,0 +1,3 @@
+# long.sh SD: all 15 stages for 14000 frames, to their bosses. Stage 2.3 five more times, for the split at its end
+cd "$(dirname "$0")/.."; for a in $(seq 0 19); do t=$a; [ $a -lt 15 ] || t=5; LIMIT=500 TAIL=200000 bash tools/play.sh L$a FRAMES=14000 EVERY=200000 AUTO=$((300+$1*31+a)) AREA=$t PLAYON=1 WATCH=3e002e-3e002f WF=2000 WT=14000 DUMPS=2000-14000:113 CART=build/game.bin >build/play/L$a.txt 2>&1 & done; wait
+for a in $(seq 0 19); do echo "$a split $(grep -c '3e002e=4' build/play/L$a.txt) $(grep -m1 '3e002e=4' build/play/L$a.txt | cut -c1-24) $(grep -E 'CRASH|LEAK|ERROR' build/play/L$a.txt | head -2 | cut -c1-200) $(grep mode build/play/L$a.txt | tail -1 | cut -c1-190)"; done

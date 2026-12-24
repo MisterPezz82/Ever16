@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+@NOTICE@
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Ever16 converter</title>
+<style>
+:root{color-scheme:dark;--night:#000024;--panel:#0b0b3a;--edge:#486cd8;--ice:#6cb4fc;--cyan:#00fcfc;--gold:#fcd800;--pink:#fc48b4;--text:#eef4ff;--soft:#b4c4ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--text);font:17px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 56px}
+header img{display:block;width:100%;height:auto;image-rendering:pixelated}
+h1{font-size:1.5rem;line-height:1.25;margin:28px 0 8px;text-wrap:balance}
+p{margin:0 0 14px;max-width:62ch}
+a{color:var(--cyan)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.93em;color:var(--gold)}
+#drop{display:block;margin:22px 0;padding:34px 20px;border:3px dashed var(--edge);background:var(--panel);text-align:center;cursor:pointer}
+#drop strong{display:block;font-size:1.2rem;color:var(--gold)}
+#drop:hover,#drop.over{border-color:var(--pink)}
+#drop:focus-within{outline:3px solid var(--cyan);outline-offset:3px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+ul{list-style:none;margin:0;padding:0}
+#games>li{border-top:1px solid #2c2c70;padding:16px 0}
+#games h2{font-size:1.08rem;margin:0 0 2px}
+#games p{margin:0;color:var(--soft)}
+#games p.bad{color:#fc90cc}
+#games p.good{color:var(--cyan)}
+button{margin-top:12px;font:inherit;font-weight:700;padding:10px 18px;border:0;background:var(--gold);color:#201800;cursor:pointer}
+button:hover{background:#fcfcb4}button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+footer{margin-top:28px;color:var(--soft);font-size:.92rem}
+</style>
+</head>
+<body>
+<main>
+<header><img alt="Ever16" width="1280" height="448" src="@LOGO@"></header>
+<h1>Turn your own arcade ROMs into Ever16 games</h1>
+<p>Give this page your MAME ROM sets, <code>riotcity.zip</code> and <code>eswat.zip</code>. It makes the file that goes on your EverDrive's SD card. Everything happens on this computer: nothing is uploaded, and it works with the internet unplugged.</p>
+<label id="drop" for="file"><strong>Drop your ZIP files here</strong>or click to choose them. One game or both.<input id="file" type="file" multiple></label>
+<ul id="games" aria-live="polite"></ul>
+<p id="other" role="alert"></p>
+<footer>
+<p>No games are included, and I can't help you find any. The sets are the ones current MAME calls <code>riotcity</code> and <code>eswat</code>. E-Swat needs set 4, World, with its key file <code>317-0130.key</code>.</p>
+<p>Ever16 is an unofficial, AI-assisted hobby project by Pezz 82. <a href="https://github.com/MisterPezz82/Ever16">Help, source and credits</a>.</p>
+</footer>
+</main>
+<script>
+@CODE@
+(()=>{
+const DATA=@DATA@,{games,unpack,gather,missing,make,inflate}=M_index,$=i=>document.getElementById(i),found=new Map(),line={};
+const bytes=s=>{const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;};
+const say=(id,t,c='')=>{line[id].className=c;line[id].textContent=t;};
+for(const id in games){
+    const li=document.createElement('li'),h=document.createElement('h2'),p=document.createElement('p');h.textContent=games[id].title;line[id]=p;li.append(h,p);$('games').append(li);
+    say(id,'Waiting for '+games[id].set+'.zip');}
+if(typeof DecompressionStream==='undefined'){$('other').textContent='This browser is too old for the converter. Any current Chrome, Edge, Firefox or Safari will do.';$('file').disabled=true;}
+let busy=Promise.resolve();
+async function take(files){
+    const list=[],problems=[];
+    for(const f of files){if(f.size>2e8){problems.push(f.name+' is too big to be one of these ROM sets');continue;}
+        try{list.push({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())});}catch{problems.push(f.name+' could not be read. If it is a folder, drop the files inside it');}}
+    let fresh=0;for(const[k,v]of await gather(list,problems)){if(!found.has(k))fresh++;found.set(k,v);}
+    let any=false;
+    for(const id in games){
+        const g=games[id],m=missing(id,found),n=g.roms.length;
+        if(m.length===n)continue;
+        any=true;if(line[id].dataset.done)continue;
+        if(m.length){say(id,'Found '+(n-m.length)+' of the '+n+' files it needs. Missing: '+m.join(', ')+'. This is usually a different version of the set.','bad');continue;}
+        try{
+            const tell=async t=>{say(id,t+'…');};
+            await tell('Working');await new Promise(r=>setTimeout(r,30));
+            const r=await make(id,unpack(id,DATA[id].json,await inflate(bytes(DATA[id].bin))),found,()=>{});
+            if(!r.exact)throw new Error('the result is not the file it should be. Please report this');
+            const b=document.createElement('button');b.textContent='Save '+r.name;
+            b.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([r.bytes],{type:'application/octet-stream'}));a.href=u;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);};
+            say(id,'Done, and it matches my own copy exactly. Put it anywhere on the SD card.','good');line[id].dataset.done=1;line[id].after(b);
+        }catch(e){say(id,'That did not work: '+e.message+'.','bad');}}
+    $('other').textContent=problems.length?problems.join('. ')+'.':any?'':'Nothing in there belongs to Riot City or E-Swat.';}
+const queue=f=>{const l=[...f];busy=busy.then(()=>take(l));};
+$('file').onchange=e=>{queue(e.target.files);};
+const d=$('drop');
+addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over');});addEventListener('dragleave',()=>d.classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');queue(e.dataTransfer.files);});
+})();
+</script>
+</body>
+</html>

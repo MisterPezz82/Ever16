@@ -1,0 +1,2 @@
+r(){ OWN=1 OUT=/tmp/o$1 SEED=$1 FRAMES=${FRAMES:-4500} SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 40 mame eswatd -rompath build/rom -video none -sound none -nothrottle -skip_gameinfo -autoboot_script study/cmp.lua -autoboot_delay 0 -cfg_directory /tmp/k$1 -nvram_directory /tmp/kk$1$RANDOM -noreadconfig 2>/dev/null | grep -m1 LOST; tail -1 /tmp/o$1; }
+for i in 1 2 3 5 6 7; do r $i & done; DEMO=1 r 4 & wait

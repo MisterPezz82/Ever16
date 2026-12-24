@@ -1,0 +1,4 @@
+# speed.sh TAG CART: speed in the last boss's room (four games) and with the ape (two), two players from the first round
+cd "$(dirname "$0")/.."; for k in 345 351 362 377; do LIMIT=170 bash tools/play.sh $1_$k FRAMES=9000 EVERY=200000 AUTO=$k AREA=14 JUMP=1300 PLAYON=1 DUMPS=1500-9000:97 CART=$2 >build/play/$1_$k.txt 2>&1 & done
+for k in 338 352; do LIMIT=170 bash tools/play.sh $1_$k FRAMES=9000 EVERY=200000 AUTO=$k AREA=7 JUMP=1400 PLAYON=1 DUMPS=1500-9000:97 CART=$2 >build/play/$1_$k.txt 2>&1 & done; wait
+for k in 345 351 362 377 338 352; do echo "$1_$k $(grep -E 'CRASH|ERROR' build/play/$1_$k.txt | head -1 | cut -c1-100) $(awk '$1>=2500{if($2==10)w++; if($2==2)d++; if($1>m)m=$1} END{printf "steps %.3f drawn %.3f",w/(m-2499),d/(m-2499)}' build/play/$1_$k/marks.txt) camera $(tail -1 build/play/$1_$k/frames.txt | awk '{print $7}')"; done

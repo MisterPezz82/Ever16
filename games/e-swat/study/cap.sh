@@ -1,0 +1,3 @@
+one(){ i=$1; mkdir -p build/cap; [ $i = demo ] && export DEMO=1 || export AREA=$i; CAPNAME=$i$SUF OUT=build/cap/$i$SUF.log SEED=$((${i/demo/9}+${SD:-140})) SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 80 mame eswatd -rompath build/rom -video none -sound none -nothrottle -skip_gameinfo -autoboot_script study/cmp.lua -autoboot_delay 0 -cfg_directory /tmp/k$1 -nvram_directory /tmp/kn$1$RANDOM -snapshot_directory build/cap -noreadconfig >/dev/null 2>&1; echo $i $(tail -1 build/cap/$i$SUF.log); }
+export -f one; export FRAMES=$1
+for i in ${2:-demo $(seq 0 14)}; do echo $i; done | xargs -P 16 -L1 bash -c 'one $0'

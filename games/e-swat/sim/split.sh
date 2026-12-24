@@ -1,0 +1,3 @@
+# split.sh: ten games of stage 2.3 to its end, where the front layer splits
+cd "$(dirname "$0")/.."; for i in $(seq 1 10); do LIMIT=400 TAIL=200000 bash tools/play.sh S$i FRAMES=16000 EVERY=200000 AUTO=$((200+i*17+5)) AREA=5 WATCH=3e002e-3e002f WF=2000 WT=16000 DUMPS=5000-16000:101 CART=build/game.bin >build/play/S$i.txt 2>&1 & done; wait
+for i in $(seq 1 10); do echo "$i split writes $(grep -c '3e002e=4' build/play/S$i.txt) from $(grep -m1 '3e002e=4' build/play/S$i.txt | cut -c1-40) $(grep -E 'CRASH|LEAK|ERROR' build/play/S$i.txt | head -2| cut -c1-200) $(grep mode build/play/S$i.txt | cut -c1-170)"; done

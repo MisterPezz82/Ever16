@@ -1,0 +1,4 @@
+one(){ i=$1; m=$2; r=rom; [ $m = eswatd ] && r=build/rom; o=build/areas/$i.$m; mkdir -p build/areas; [ $m = eswatd ] && export OWN=1; AREA=$i OUT=$o SEED=$((i+40)) SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 80 mame $m -rompath $r -video none -sound none -nothrottle -skip_gameinfo -autoboot_script study/cmp.lua -autoboot_delay 0 -cfg_directory /tmp/k$1$2 -nvram_directory /tmp/kn$1$2$RANDOM -noreadconfig 2>/dev/null | grep -m1 LOST | cut -c1-700; }
+export -f one; export FRAMES=$1
+for i in $(seq 0 14); do echo $i eswat; echo $i eswatd; done | xargs -P 20 -L1 bash -c 'one $0 $1'
+for i in $(seq 0 14); do echo $i $(wc -l <build/areas/$i.eswat) $(cmp build/areas/$i.eswat build/areas/$i.eswatd 2>&1| cut -c1-90) $(awk '{print $4,$6}' build/areas/$i.eswat | uniq | tr '\n' ',') $(tail -1 build/areas/$i.eswat); done

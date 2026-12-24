@@ -1,0 +1,13 @@
+games/*/build/
+games/*/rom/
+games/*/nvram/
+games/*/cfg/
+__pycache__/
+*.pyc
+*.zip
+*.rbf
+*.sof
+*.log
+*.rct
+*.esw
+Ever16 converter.html

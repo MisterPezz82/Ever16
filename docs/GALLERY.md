@@ -1,0 +1,25 @@
+# Gallery
+
+[Home](../README.md)
+
+Every picture here is a **simulation screenshot**. The game runs in MAME's Mega Drive, with a script standing in for the EverDrive's FPGA, and some were started at a later stage. A real console through a real telly will look a little different.
+
+## Riot City 0.8
+
+| | |
+|:--:|:--:|
+| ![Title screen](screens/riot-title.png) | ![The boat before stage 1](screens/riot-boat.png) |
+| ![Stage 1](screens/riot-stage1.png) | ![An old factory hall](screens/riot-factory.png) |
+| ![The casino](screens/riot-casino.png) | ![A room full of screens](screens/riot-control-room.png) |
+| ![Pause menu](screens/riot-pause.png) | ![Options](screens/riot-options.png) |
+
+## E-Swat 0.3
+
+| | |
+|:--:|:--:|
+| ![Title screen](screens/eswat-title.png) | ![A street with a police car](screens/eswat-street.png) |
+| ![Rooftops, in armour](screens/eswat-rooftop.png) | ![Outside a restaurant](screens/eswat-restaurant.png) |
+| ![An explosion on an armoured car](screens/eswat-armour.png) | ![A hall with a world map](screens/eswat-map-room.png) |
+| ![Pause menu](screens/eswat-pause.png) | ![Options](screens/eswat-options.png) |
+
+The games and their artwork belong to their owners. They're shown to illustrate what the project does and aren't covered by its licence.
