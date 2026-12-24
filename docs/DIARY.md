@@ -1,0 +1,59 @@
+# It's basically the same computer
+
+*Pezz 82's Ever16 development diary · [Back to the project](../README.md)*
+
+## The plan
+
+Sega's System 16 arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I looked at those two facts for a while, in the manner of a man who has read half a Wikipedia article, and concluded that the job was mostly done.
+
+It does work like that, up to a point. The arcade's program really does run on the console's own processor. Everything the program then tries to talk to is missing. The video memory isn't there, the colours aren't there, and the sound board is a different animal. The FPGA in the EverDrive stands in for all of it and hopes nobody asks for ID.
+
+There's also the matter of speed. The arcade's processor runs at 10 MHz and the Mega Drive's at 7.67. I'd describe that as nearly the same, which is also how I describe my trouser size.
+
+## The dropped jigsaw
+
+Riot City 0.1 ran on my console first time. The fighters, the sound and the scrolling were right. The backgrounds looked as if someone had tipped them out of the box and gone for lunch.
+
+The console collects background pieces very quickly. Our FPGA was taking about 180 billionths of a second to look each one up, which was too slow, so plenty of squares got the piece that belonged to the previous one. The simulator had been allowing more than twice as long as the console does. It had been marking its own homework, and I'd put a gold star on it.
+
+Now the next piece is always looked up before anyone asks. 0.2 worked. The simulator is stricter these days too.
+
+## The invincible barbed wire
+
+There's some barbed wire in stage 1 that you're supposed to kick to bits. I kicked it. Nothing. I am used to this in fighting games, but on this occasion it wasn't my fault.
+
+The game only lets you hit things that are on screen. The wire has no artwork of its own until it breaks, so we'd filed it under "not there". It's there now. Kick away.
+
+## Sixty-four colours
+
+The arcade has thousands of colours. The Mega Drive has 64 at a time and would like you to be grateful.
+
+So every scene has its own hand-picked set, by which I mean a computer picked them. In-between shades are made by alternating dots, which is the sort of thing that looks marvellous on an old telly and like a string vest on a new one. I thought some of the walls were a notch too vesty, so 0.7 calmed them down. If you'd rather have none of it, there's a switch.
+
+## Mind the edges
+
+The arcade hides a strip down each side of the picture. We faithfully hid it too. I didn't like it, so from 0.5 the picture goes right to the edges. Accuracy matters enormously to me until it's slightly annoying.
+
+The story pictures had to keep their black frame. In 0.7 the frame ended eight dots too soon, which left Paul in the boat with a slice of his back missing and a strip of sky where it should have been. 0.8 puts Paul back together. In simulation, anyway. The verdict from the sofa is still to come.
+
+## A computer with a flat battery
+
+E-Swat's program is encrypted. The key lived inside the arcade's processor, in memory kept alive by a battery. When the battery died, so did the game. It's the only copy protection I know of that eventually protected the game from its owner.
+
+The MAME developers worked out how it all fits together years ago. Our converter borrows their method and uses the key from your own ROM set. My contribution was to ask whether E-Swat's file was just the MAME ROM with a new name on it. It is not. It's not even slightly that.
+
+## The police car's bumper
+
+Each E-Swat stage can open with a police car, and ours kept losing its bumper. Nobody had hit it.
+
+The Mega Drive can draw 320 dots of sprites on one line. The car, the players and the score along the bottom wanted up to 456. Something had to go, and it was the bumper. In 0.3 the bottom row of the score moves to a different layer while the car's about. I've checked on my console and the bumper is firmly attached.
+
+While we were there, we found a crash in the arcade game itself. If it runs out of room for new things, it writes the next one over its own list of free places. We only saw it by leaping straight to the last boss, but it's fixed anyway. I'd like it noted that I've finally found somebody else's bug.
+
+## The boss I haven't fought
+
+The giant ape was the other busy spot. That's smooth on my console now. The last boss is fine in simulation, and I haven't tried it on the real thing. There are two possible reasons for that. One is time. The other is that I'd have to be good at E-Swat.
+
+## Bring your own arcade
+
+I can't give you the games, so there's a converter. It's a single web page that runs on your own PC, and it makes exactly the file I've got or it doesn't make one at all. If a file's missing, it tells you which one. I find it a bit smug.

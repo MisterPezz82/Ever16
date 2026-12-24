@@ -1,5 +1,7 @@
 # Playing Ever16
 
+Setting it up, explained slowly, because that's how I need it.
+
 [Home](../README.md) · [Download](https://github.com/MisterPezz82/Ever16/releases/latest/download/Ever16.zip)
 
 ## First run
