@@ -33,7 +33,7 @@ That uses Python only. The command line version, `node converter/convert.mjs`, n
 |---|---|---|
 | `Riot City.rct` | 3,735,552 | `f5b7139d0a09fcf7e18c23daf324cdc757a231fa57d589cb38e551c3f7e8395f` |
 | `E-Swat.esw` | 3,997,696 | `487f0cd1a0291eab373a70600ed783664b972ac452d38438f3386caf3ced92c4` |
-| `Alien Syndrome.als` | 3,997,696 | `7b56f26035a88f41469b129ac8af9604e2de90a02a1234080ea8a5bc7b360434` |
+| `Alien Syndrome.als` | 3,997,696 | `bda7a0d80566a7130462fed46fa6d63d327a146a5312ed898f108b051f4439c6` |
 
 What it does: undoes E-Swat's FD1094 encryption with the key from your set, moves the arcade's hardware addresses to where the cartridge has them, repacks tiles, cuts the arcade's big sprites into Mega Drive ones, then adds the console code, colour choices and sound data. Alien Syndrome's program goes in unchanged.
 
@@ -62,7 +62,7 @@ The external pins have no timing constraints, so those figures cover the inside 
 ## How it was tested
 
 - **On a console:** see the [table on the front page](../README.md#what-actually-ran-on-the-telly).
-- **Stages:** all 18 of Riot City's for 1,800 frames each, and all 15 of E-Swat's for 14,000 frames each, played with random buttons in MAME's Mega Drive. No crash. For Alien Syndrome, 29 recordings of the arcade game in MAME, covering all seven rounds and their bosses, were played through the console code for 2,600 frames each. No crash and no missing artwork.
-- **FPGA:** the design ran in Verilator beside the emulated console, and every word it returned was compared with a reference: 1,679,759 reads for Riot City 0.8 and 5,132,581 for E-Swat 0.3, which includes one run of a private boss test version. None differed. Alien Syndrome 0.2 ran the same way with both 68000s and the sound board, for 640 frames from the title and for 1,500 frames through the options to the last boss in a private test version. Every word was right.
+- **Stages:** all 18 of Riot City's for 1,800 frames each, and all 15 of E-Swat's for 14,000 frames each, played with random buttons in MAME's Mega Drive. No crash. For Alien Syndrome 0.3, 30 recordings of the arcade game in MAME, covering all seven rounds and their bosses, were played through the console code for 2,600 frames each. No crash and no missing artwork.
+- **FPGA:** the design ran in Verilator beside the emulated console, and every word it returned was compared with a reference: 1,679,759 reads for Riot City 0.8 and 5,132,581 for E-Swat 0.3, which includes one run of a private boss test version. None differed. Alien Syndrome ran the same way with both 68000s and the sound board: 0.2 from the title and through the options to the last boss, and 0.3 through round 1 with the exit sign up for 370 pictures. Some of those runs used private test versions. Every word was right.
 - **Sound:** the board was compared with MAME's, not with a real arcade machine.
 - **Converter:** all three files came out identical to the tested ones, from the command line and from the web page in Chrome and Edge with the network off.

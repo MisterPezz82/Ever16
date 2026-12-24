@@ -13,7 +13,7 @@ The arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I 
 | ![Two players fighting in the street, stage 1](docs/screens/riot-stage1.png) | ![An officer leaps from a fire escape above a police car](docs/screens/eswat-street.png) |
 | ![A brawl in a casino bar](docs/screens/riot-casino.png) | ![Two armoured officers on a rooftop](docs/screens/eswat-rooftop.png) |
 
-| Alien Syndrome 0.2 | |
+| Alien Syndrome 0.3 | |
 |:--:|:--:|
 | ![Two players among the aliens in round 2](docs/screens/alien-round2.png) | ![The last boss, a large pink gentleman with a face in his middle](docs/screens/alien-boss7.png) |
 
@@ -64,7 +64,8 @@ The arcade could show thousands of colours. The Mega Drive gets 64 at a time and
 | E-Swat 0.2 | "Seems to run great" |
 | **E-Swat 0.3, this one** | The police car keeps its bumper, and the big ape fight is smooth. **The last boss hasn't been tried on a console**, partly because I'd have to get there |
 | Alien Syndrome 0.1 | Round 1 "seems really good", and the bosses' flicker is hardly noticeable. The character select screen was missing some faces, and the title flickered as it came together |
-| **Alien Syndrome 0.2, this one** | The title, the character select screen and the sound all seem right. When the "go to the exit" sign comes up, it flickers and the game drops frames until the round ends |
+| Alien Syndrome 0.2 | The title, the character select screen and the sound all seem right. When the "go to the exit" sign came up, it flickered and the game dropped frames until the round ended |
+| **Alien Syndrome 0.3, this one** | **Not reported yet.** It sorts out the exit sign in simulation |
 
 Everything else is simulation. Every stage of all three games has been run there with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
 
@@ -74,6 +75,7 @@ Everything else is simulation. Every stage of all three games has been run there
 - New enemy poses can turn up a frame or two late when a crowd arrives.
 - E-Swat's fullest scenes can lose bits of scenery.
 - Alien Syndrome's bosses in rounds 3 and 4 can need more sprites than the console has, so bits of them can go missing. Round 1's floor is a touch warmer than the arcade's. Think of it as a rug.
+- Alien Syndrome's "go to the exit" sign flashes very fast. The arcade's does too, so I'm not allowed to fix it.
 - Alien Syndrome's title stands still for a frame or two as each panel lands.
 - Riot City's continue, game over, ranking and ending screens haven't been checked.
 - Nothing is saved: no scores and no options. Your high score will have to live on in your heart.

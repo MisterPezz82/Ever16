@@ -352,12 +352,31 @@ static void cellput(u16 dst,u16 code) { u16 n=(cq_in+1)&511; if(n==cq_out) { cq_
 COLD static u16 tvram[NT][8];   /* what each unit's 8 tiles hold, or will once the queue is done */
 static u16 tplace(u16 t) { return t<16?1664+(t<<3):t<24?1984-128+(t<<3):t==24?1944:t<TEXT2?BGN-TEXT1*8+(t<<3):SPR0+(SPRLESS-TEXT2)*8+(t<<3); }
 static void tile_put(u16 t,u16 k,u16 w) { if(tvram[t][k]==w) return; tvram[t][k]=w; cellput((tplace(t)+k)<<5,w?w&0xfff:0xffff); }
+/* GO TO THE EXIT: from the last comrade on, the arcade writes it and wipes it again in turn, a picture each, until the round ends. Its letters then stay in
+   video memory here, and only its sprites come and go. sign: 1 it is up, in these turns. The arcade may be writing or wiping it at this very moment,
+   so its letters are taken from here and not from the arcade's memory */
+#define SIGN_ROW 9
+#define SIGN(c) TEXTRAM[SIGN_ROW*64+24+9+(c)]
+static u8 sign,sign_on,sign_ready,sign_gone; static u16 signrow[2][40];
+static u8 other(u16 w,u16 mine) { return (w&0x1ff) && w!=mine; }
+static void sign_look(u32 *m) {
+    static const u8 at[11][2]={{0,0xa0},{2,0xc0},{5,0xca},{7,0xc0},{10,0xca},{12,0xa2},{14,0x8c},{17,0x8c},{19,0xe2},{21,0xa4},{23,0xca}};
+    u16 g=SIGN(0),t=SIGN(6),e=SIGN(23); sign_on=g==0x84a0 && t==0x84cb && e==0x84ca;
+    if(sign) {
+        if(sign_on) sign_gone=0; else if(other(g,0x84a0) || other(t,0x84cb) || other(e,0x84ca) || ++sign_gone>8) sign=0;      /* something else is there, or nothing for good */
+        if(sign) *m&=~(3UL<<SIGN_ROW); else *m|=3UL<<SIGN_ROW;
+    } else if(sign_on) {
+        sign=1; sign_ready=sign_gone=0; *m|=3UL<<SIGN_ROW;
+        for(u16 i=0;i<11;i++) { u16 c=9+at[i][0],w=0x8400|at[i][1]; signrow[0][c]=w; signrow[0][c+1]=w+1; signrow[1][c]=w+16; signrow[1][c+1]=w+17; }
+    }
+}
 static void text(void) {
     u16 a=F_TEXTDIRTY[0],b=F_TEXTDIRTY[1]; u32 m=((u32)b<<16)|a;
-    if(text_all) { m=0xfffffff; tlist=1; }
+    if(text_all) { m=0xfffffff; tlist=1; sign=0; }
+    sign_look(&m);
     if(text_recol) { text_recol=0; for(u16 i=0;i<NT;i++) for(u16 k=0;k<8;k++) { u16 w=tvram[i][k]; tvram[i][k]=0xfffe; if(w && w!=0xfffe) tile_put(i,k,w); } }
     if(m&0xfffffff) for(u16 r=0;r<28;r++) if(m>>r&1) {
-        const volatile u16 *s=TEXTRAM+(r<<6)+24,*s0=s+40; u16 *raw=traw[r],*t=tcell[r];
+        const volatile u16 *s=sign && (r==SIGN_ROW || r==SIGN_ROW+1)?signrow[r-SIGN_ROW]:TEXTRAM+(r<<6)+24,*s0=s+40; u16 *raw=traw[r],*t=tcell[r];
         for(u16 c=0;s<s0;raw++,t++,c++) {
             u16 w=*s++; if(w==*raw && !text_all) continue;
             *raw=w; if(!(w&0x1ff) || blank(w&0x1ff)) w=0; else w|=0x8000;
@@ -419,7 +438,9 @@ static void text_sprites(void) {
     if(tlist) text_lay();
     if(cq_full && cq_in==cq_out) { cq_full=0; for(u16 i=0;i<NT;i++) for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; for(u16 i=0;i<NT;i++) unit_drop(i); tlist=1; }        /* more changed than there was room to note */
     const u32 *t=(const u32 *)tsat; u32 *s=(u32 *)sat[nsat]; u16 n=nsat;
-    for(u16 i=ntsat;i && n<80;i--) { *s++=*t++|(u16)++n; *s++=*t++; }
+    if(sign && !sign_ready && cq_in==cq_out) sign_ready=1;      /* all its letters have been copied */
+    u16 skip=sign && !(sign_on && sign_ready)?128+SIGN_ROW*8:0;
+    for(u16 i=ntsat;i && n<80;i--) { if(*(const u16 *)t==skip) { t+=2; continue; } *s++=*t++|(u16)++n; *s++=*t++; }
     nsat=n;
 }
 /* ---- the arcade's sprites */

@@ -22,7 +22,9 @@ Every picture here is a **simulation screenshot**. The game runs in MAME's Mega 
 | ![An explosion on an armoured car](screens/eswat-armour.png) | ![A hall with a world map](screens/eswat-map-room.png) |
 | ![Pause menu](screens/eswat-pause.png) | ![Options](screens/eswat-options.png) |
 
-## Alien Syndrome 0.2
+## Alien Syndrome
+
+Taken from a build shortly before 0.3. Only the exit sign and the title's timing have changed since.
 
 | | |
 |:--:|:--:|

@@ -1,5 +1,5 @@
 EVER16
-Riot City 0.8, E-Swat 0.3 and Alien Syndrome 0.2 for the Mega EverDrive Pro,
+Riot City 0.8, E-Swat 0.3 and Alien Syndrome 0.3 for the Mega EverDrive Pro,
 by Pezz 82
 
 You need a Mega Drive or Genesis at 60 Hz, EverDrive OS 4.08 or later, and
@@ -20,7 +20,7 @@ C on the title screen opens the options.
 
 E-Swat 0.3 has run on my console, but its last boss hasn't been tried there.
 Riot City 0.7 has run on my console. 0.8 has only run in simulation so far.
-Alien Syndrome 0.2 has run on my console. The "go to the exit" sign flickers.
+Alien Syndrome 0.2 has run on my console. 0.3 has only run in simulation so far.
 
 Help, source and credits: https://github.com/MisterPezz82/Ever16
 Licences: NOTICES.txt

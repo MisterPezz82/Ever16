@@ -76,6 +76,12 @@ Then I reported a serious fault. I'd picked up a better gun, and my shots were g
 
 So every weapon was fired at that boss in the arcade version, in MAME. Most shots go straight through it there too. Its body ignores everything. You have to hit the thin mouth under the yellow lump, and only while it's open. I had found an authentic reproduction of a 1987 arcade game being better than me.
 
+## Go to the exit, slowly
+
+I did find one real fault. Rescue everyone and a sign comes up telling you to go to the exit. On my console it flickered, letters were missing and the game started dropping frames, just as I needed to leave.
+
+The arcade writes that sign and wipes it again on every other picture. Our console was laying out all the letters from scratch each time, like a man repainting a shop front whenever someone blinks. In 0.3 the letters stay put and are simply shown or hidden. In simulation it went from losing 34 pictures in every hundred to 4 at most. My console hasn't had its say yet.
+
 ## Bring your own arcade
 
 I can't give you the games, so there's a converter. It's a single web page that runs on your own PC, and it makes exactly the file I've got or it doesn't make one at all. If a file's missing, it tells you which one. I find it a bit smug.
