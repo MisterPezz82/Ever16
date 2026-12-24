@@ -13,6 +13,8 @@ The arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I 
 | ![Two players fighting in the street, stage 1](docs/screens/riot-stage1.png) | ![An officer leaps from a fire escape above a police car](docs/screens/eswat-street.png) |
 | ![A brawl in a casino bar](docs/screens/riot-casino.png) | ![Two armoured officers on a rooftop](docs/screens/eswat-rooftop.png) |
 
+**No Mega EverDrive Pro?** Riot City has a shorter, scruffier twin that runs as an ordinary 4 MB Mega Drive ROM: [RiotCity-MD](https://github.com/MisterPezz82/RiotCity-MD). If this one's Schwarzenegger, that one's DeVito.
+
 These are **simulation screenshots**, taken with the game running in an emulated Mega Drive on a PC. They aren't photos of my telly, which has suffered enough. [More of them here](docs/GALLERY.md).
 
 ## No games included. Bring your own
