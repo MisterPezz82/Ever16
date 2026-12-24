@@ -2,7 +2,7 @@
 
 [Home](../README.md)
 
-Every picture here is a **simulation screenshot**. The game runs in MAME's Mega Drive, with a script standing in for the EverDrive's FPGA, and some were started at a later stage. A real console through a real telly will look a little different.
+Every picture here is a **simulation screenshot**. The game runs in MAME's Mega Drive, with a script or a simulated FPGA standing in for the EverDrive, and some were started at a later stage. A real console through a real telly will look a little different.
 
 ## Riot City 0.8
 
@@ -21,5 +21,14 @@ Every picture here is a **simulation screenshot**. The game runs in MAME's Mega 
 | ![Rooftops, in armour](screens/eswat-rooftop.png) | ![Outside a restaurant](screens/eswat-restaurant.png) |
 | ![An explosion on an armoured car](screens/eswat-armour.png) | ![A hall with a world map](screens/eswat-map-room.png) |
 | ![Pause menu](screens/eswat-pause.png) | ![Options](screens/eswat-options.png) |
+
+## Alien Syndrome 0.2
+
+| | |
+|:--:|:--:|
+| ![Title screen](screens/alien-title.png) | ![Character select, all 18 places](screens/alien-select.png) |
+| ![Round 1](screens/alien-round1.png) | ![Round 2](screens/alien-round2.png) |
+| ![Round 5](screens/alien-round5.png) | ![Round 2's boss](screens/alien-boss2.png) |
+| ![Round 6's boss](screens/alien-boss6.png) | ![The last boss](screens/alien-boss7.png) |
 
 The games and their artwork belong to their owners. They're shown to illustrate what the project does and aren't covered by its licence.

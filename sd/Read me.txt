@@ -1,8 +1,10 @@
 EVER16
-Riot City 0.8 and E-Swat 0.3 for the Mega EverDrive Pro, by Pezz 82
+Riot City 0.8, E-Swat 0.3 and Alien Syndrome 0.2 for the Mega EverDrive Pro,
+by Pezz 82
 
 You need a Mega Drive or Genesis at 60 Hz, EverDrive OS 4.08 or later, and
-your own MAME ROM sets: riotcity.zip, eswat.zip or both. No games are included.
+your own MAME ROM sets: riotcity.zip, eswat.zip, aliensyn.zip or any of them.
+No games are included.
 
 1. Back up your SD card.
 2. Copy the MEGA folder here onto the root of the card. Merge it with the
@@ -10,13 +12,15 @@ your own MAME ROM sets: riotcity.zip, eswat.zip or both. No games are included.
 3. Open "Ever16 converter.html" in your web browser and drop your ZIP files
    onto it. Nothing is uploaded, and it works without the internet.
 4. Save the game it makes and copy it anywhere on the card outside MEGA.
-5. Open Riot City.rct or E-Swat.esw from the EverDrive menu.
+5. Open Riot City.rct, E-Swat.esw or Alien Syndrome.als from the EverDrive
+   menu.
 
 A and B are the arcade's buttons. Start joins in, and pauses during a game.
 C on the title screen opens the options.
 
 E-Swat 0.3 has run on my console, but its last boss hasn't been tried there.
 Riot City 0.7 has run on my console. 0.8 has only run in simulation so far.
+Alien Syndrome 0.1 has run on my console. 0.2 has only run in simulation so far.
 
 Help, source and credits: https://github.com/MisterPezz82/Ever16
 Licences: NOTICES.txt

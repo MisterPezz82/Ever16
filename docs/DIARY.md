@@ -54,6 +54,22 @@ While we were there, we found a crash in the arcade game itself. If it runs out 
 
 The giant ape was the other busy spot. That's smooth on my console now. The last boss is fine in simulation, and I haven't tried it on the real thing. There are two possible reasons for that. One is time. The other is that I'd have to be good at E-Swat.
 
+## My one good idea
+
+Alien Syndrome was next, and I had a thought. I try to warn people when this happens.
+
+The first two games run on the Mega Drive's own processor, which is a bit slower than the arcade's. So why not put another 68000 in the FPGA, let it run the arcade program at full speed, and leave the Mega Drive to do the drawing? I said this in the tone of a man suggesting we simply build a second house. It turned out that Jorge Cwik had already made a superb 68000 for FPGAs, that it fitted with 12% of the chip to spare, and that the arcade program then runs without one byte changed.
+
+So the game can't slow down. If the drawing can't keep up, you miss a picture and the aliens carry on without you. I've told several people it was my idea. They were very kind about it.
+
+## Eighteen faces
+
+Version 0.1 ran on my console and round 1 was really good. The character select screen was not. It should show eighteen little portraits, and some of them hadn't turned up. The Mega Drive can only draw 80 sprites at once, and the faces and the writing wanted more than that. In 0.2 they're drawn as background instead, so everyone gets a seat.
+
+The title flickered too. Its panels slide in and land, and the arcade moves each one from one layer to another at the very moment our console was peeking. For a frame or two it was on neither. Now the console waits until the arcade has finished, as you would with anyone getting changed.
+
+I found both by pointing a camera at the telly, at 60 pictures a second. Both are fixed in simulation. The sofa has yet to rule.
+
 ## Bring your own arcade
 
 I can't give you the games, so there's a converter. It's a single web page that runs on your own PC, and it makes exactly the file I've got or it doesn't make one at all. If a file's missing, it tells you which one. I find it a bit smug.

@@ -22,17 +22,17 @@ export function tiles(g){
     return t;}
 /** one byte a dot to the console's two dots a byte */
 export function pack(t){const o=new Uint8Array(t.length/2);for(let i=0;i<o.length;i++)o[i]=t[2*i]<<4|t[2*i+1];return o;}
-/** cut a picture {w,h,d} into console sprites of up to 4x4 tiles: [[x,y,tiles across,tiles down]] */
-export function cut(m){
+/** cut a picture {w,h,d} into console sprites of up to 4x4 tiles: [[x,y,tiles across,tiles down]]. grid: all of them on one grid of 8 */
+export function cut(m,grid=false){
     if(!m)return[];
     const {w:X,h:H,d}=m,any=(x0,x1,y0,y1)=>{x1=Math.min(x1,X);y1=Math.min(y1,H);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(d[y*X+x])return true;return false;};
     const next=new Array(H+1).fill(null);let n=null;
-    for(let y=H-1;y>=0;y--){if(any(0,X,y,y+1))n=y;next[y]=n;}
+    for(let y=H-1;y>=0;y--){if(any(0,X,y,y+1))n=grid?y&~7:y;next[y]=n;}
     if(n===null)return[];
     const strip=(y,h)=>{
         const c=new Uint8Array(X+40);for(let x=0;x<X;x++)c[x]=any(x,x+1,y,y+h)?1:0;
         const r=[];let x=0;
-        while(x<X){if(!c[x]){x++;continue;}let w=32;while(w>8&&!c.subarray(x+w-8,x+w).some(v=>v))w-=8;r.push([x,y,w/8,h/8]);x+=w;}
+        while(x<X){if(grid?!c.subarray(x,x+8).some(v=>v):!c[x]){x+=grid?8:1;continue;}let w=32;while(w>8&&!c.subarray(x+w-8,x+w).some(v=>v))w-=8;r.push([x,y,w/8,h/8]);x+=w;}
         return r;};
     const memo=new Map(),none=[0,[]];
     const best=y=>{

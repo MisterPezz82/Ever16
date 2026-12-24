@@ -63,6 +63,10 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
+FX68K, the 68000 in Alien Syndrome's mapper.rbf: Copyright (c) 2018 by Jorge Cwik, fx68k@fxatari.com, https://github.com/ijor/fx68k
+GPL-3.0-or-later, text at the end.
+
+==============================================================================
 From or after MAME, https://github.com/mamedev/mame, and ymfm, https://github.com/aaronsgiles/ymfm (BSD-3-Clause)
 
 FD1094 decryption, in the converter: Copyright Nicola Salmoria, Andreas Naive, Charles MacDonald

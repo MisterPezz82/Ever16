@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Collects what the converter needs besides the owner's ROMs: python make-data.py GAME WORKSHOP
-GAME: riot-city or e-swat. WORKSHOP: a folder whose build/ holds the results of that game's tools (trace.pkl, fit.pkl and so on).
+GAME: riot-city, e-swat or alien-syndrome. WORKSHOP: a folder whose build/ holds the results of that game's tools (trace.pkl, fit.pkl and so on).
 Writes data/GAME.json and data/GAME.bin. They hold the console code, addresses to change, and our colour choices. Where the arcade's own
 colours or instructions are needed, they hold only the place in the ROMs where the converter finds them."""
 import sys,json,zlib,pickle,struct,re,hashlib
@@ -13,7 +13,7 @@ def runs(l):
     """a rising list of addresses as steps"""
     return [b-a for a,b in zip([0]+l,l)]
 P=(shop/'prog.bin').read_bytes(); L=lambda a:int.from_bytes(P[a:a+4],'big')
-code=0x40000 if game=='riot-city' else 0x50000; f=(own/'fills.bin').read_bytes()
+code=0x40000 if game=='riot-city' else 0x50000; f=(own/'fills.bin').read_bytes() if game!='alien-syndrome' else b''      # its program is not changed or repeated
 info['fills']=[[a-code,b,n] for a,b,n in struct.iter_unpack('>3I',f)]; info['host']=put((own/'host.bin').read_bytes())
 if game=='riot-city':
     seen=set()
@@ -39,6 +39,38 @@ if game=='riot-city':
             out+=struct.pack('>HH64H',h,o['scene'],*cr)+bytes(int(v) for v in o['line'])+bytes(o['xline'])+bytes(3)+lut.tobytes()+x.tobytes()
         return out
     info['fit']=put(fits(shop/'fit.pkl')); info['plain']=put(fits(shop/'f_single.pkl')); result='Riot City.rct'
+elif game=='alien-syndrome':
+    F=pickle.load(open(shop/'fit.pkl','rb')); N=len(F)//2; pool={}; fl=[]; refs={}; rl=[]
+    def one(b): return pool.setdefault(b,len(pool))
+    def where(ref):
+        r=[]; i=0
+        while i<2048:
+            n=0; at=-1
+            while i+n<2048:
+                q=P.find(ref[2*i:2*i+2*n+2],max(at,0))
+                while q>=0 and q&1: q=P.find(ref[2*i:2*i+2*n+2],q+1)
+                if q<0: break
+                at=q; n+=1
+            assert n; r.append([at,n]); i+=n
+        return r
+    for i,o in enumerate(F):
+        cr=[]
+        for l in range(4): cr+=[0]+list(o['cols'][l])
+        lut=np.array(o['lut'],np.uint8).copy(); s=lut[1024:].reshape(64,16); s[63]=0x10; s[63,1:]=np.uint8(o['shadow']); s[:,0]=0; s[:,15]=0; lut[0]=0
+        lv=[(e,63-k) for k,v in enumerate(o['live']) for e in v]; m=np.array(o['map'],np.uint8).reshape(-1)
+        if i>=N: assert (m&15==m>>4).all(); m=((m[0::2]&15)<<4)|(m[1::2]&15)
+        ref=np.asarray(o['ref'],'>u2').tobytes()
+        if ref not in refs: refs[ref]=len(rl); rl.append(where(ref))
+        fl.append(dict(parts=[one(struct.pack('>64H',*cr)),one(bytes(int(v) for v in o['line'])),one(lut.tobytes()),one(m.tobytes()),one(b''.join(struct.pack('>HH',*x) for x in lv)+b'\xff\xff'),one(bytes(o['cline']))],ref=refs[ref]))
+    info['fits']=fl; info['refs']=rl; info['pool']=[put(b) for b in pool]
+    # how the console code knows a sprite palette: a checksum of its colours
+    def total(c):
+        h=0
+        for i in range(0,28,2): h=(((h<<3)|(h>>13))+(c[i]<<8|c[i+1]))&0xffff
+        return h
+    info['hashes']=[total(c) for c in pickle.load(open(shop/'contents.pkl','rb'))]
+    sys.path.insert(0,str(here.parent/'games/e-swat/tools')); from colour import arclab,_ml,MDW,SCALE
+    al=(arclab(np.arange(4096))+arclab(np.arange(4096)|0x7000))/2; info['nearest']=put(MDW[((al[:,None]-(_ml*SCALE)[None])**2).sum(-1).argmin(1)].astype('>u2').tobytes()); result='Alien Syndrome.als'
 else:
     C,_=pickle.load(open(shop/'trace.pkl','rb')); mv=set(); tas=set(); D=(shop/'data.bin').read_bytes()
     hw=lambda v:v in(0x123406,0x123407,0x3e2001,0x3e2003) or 0x3e0000<=v<0x3e0008 or 0x400000<=v<0x411000 or 0x840000<=v<0x841000 or 0xc40000<=v<0xc44000

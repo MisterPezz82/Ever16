@@ -10,4 +10,5 @@ __pycache__/
 *.log
 *.rct
 *.esw
+*.als
 Ever16 converter.html

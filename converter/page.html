@@ -38,12 +38,12 @@ footer{margin-top:28px;color:var(--soft);font-size:.92rem}
 <main>
 <header><img alt="Ever16" width="1280" height="448" src="@LOGO@"></header>
 <h1>Turn your own arcade ROMs into Ever16 games</h1>
-<p>Give this page your MAME ROM sets, <code>riotcity.zip</code> and <code>eswat.zip</code>. It makes the file that goes on your EverDrive's SD card. Everything happens on this computer: nothing is uploaded, and it works with the internet unplugged.</p>
-<label id="drop" for="file"><strong>Drop your ZIP files here</strong>or click to choose them. One game or both.<input id="file" type="file" multiple></label>
+<p>Give this page your MAME ROM sets, <code>riotcity.zip</code>, <code>eswat.zip</code> or <code>aliensyn.zip</code>. It makes the file that goes on your EverDrive's SD card. Everything happens on this computer: nothing is uploaded, and it works with the internet unplugged.</p>
+<label id="drop" for="file"><strong>Drop your ZIP files here</strong>or click to choose them. One game or all of them.<input id="file" type="file" multiple></label>
 <ul id="games" aria-live="polite"></ul>
 <p id="other" role="alert"></p>
 <footer>
-<p>No games are included, and I can't help you find any. The sets are the ones current MAME calls <code>riotcity</code> and <code>eswat</code>. E-Swat needs set 4, World, with its key file <code>317-0130.key</code>.</p>
+<p>No games are included, and I can't help you find any. The sets are the ones current MAME calls <code>riotcity</code>, <code>eswat</code> and <code>aliensyn</code>. E-Swat needs set 4, World, with its key file <code>317-0130.key</code>. Alien Syndrome needs set 4, System 16B, unprotected.</p>
 <p>Ever16 is an unofficial, AI-assisted hobby project by Pezz 82. <a href="https://github.com/MisterPezz82/Ever16">Help, source and credits</a>.</p>
 </footer>
 </main>
@@ -78,7 +78,7 @@ async function take(files){
             b.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([r.bytes],{type:'application/octet-stream'}));a.href=u;a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);};
             say(id,'Done, and it matches my own copy exactly. Put it anywhere on the SD card.','good');line[id].dataset.done=1;line[id].after(b);
         }catch(e){say(id,'That did not work: '+e.message+'.','bad');}}
-    $('other').textContent=problems.length?problems.join('. ')+'.':any?'':'Nothing in there belongs to Riot City or E-Swat.';}
+    $('other').textContent=problems.length?problems.join('. ')+'.':any?'':'Nothing in there belongs to Riot City, E-Swat or Alien Syndrome.';}
 const queue=f=>{const l=[...f];busy=busy.then(()=>take(l));};
 $('file').onchange=e=>{queue(e.target.files);};
 const d=$('drop');
