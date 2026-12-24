@@ -60,14 +60,14 @@ The arcade could show thousands of colours. The Mega Drive gets 64 at a time and
 | Riot City 0.1 | It ran. The backgrounds were in there somewhere |
 | Riot City 0.5 | Full-width picture, and it looked great |
 | Riot City 0.7 | Ran, but one story picture had a strip missing from Paul's back |
-| **Riot City 0.8, this one** | **Not reported yet.** It puts Paul back together in simulation |
+| **Riot City 0.8, this one** | Tested and working. Paul has his whole back again |
 | E-Swat 0.2 | "Seems to run great" |
-| **E-Swat 0.3, this one** | The police car keeps its bumper, and the big ape fight is smooth. **The last boss hasn't been tried on a console**, partly because I'd have to get there |
+| **E-Swat 0.3, this one** | The police car keeps its bumper, and the big ape fight is smooth. The last boss works too, and I'm as surprised as you are that I've seen him |
 | Alien Syndrome 0.1 | Round 1 "seems really good", and the bosses' flicker is hardly noticeable. The character select screen was missing some faces, and the title flickered as it came together |
 | Alien Syndrome 0.2 | The title, the character select screen and the sound all seem right. When the "go to the exit" sign came up, it flickered and the game dropped frames until the round ended |
-| **Alien Syndrome 0.3, this one** | "Runs fine." That's my entire report. The exit sign is sorted out in simulation, and I didn't think to mention it by name |
+| **Alien Syndrome 0.3, this one** | Tested and working, exit sign included |
 
-Everything else is simulation. Every stage of all three games has been run there with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
+So all three games are tested and working on my console. I haven't combed through every corner of them, though. For that there's simulation, where every stage of all three has been run with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
 
 ## Known rough edges
 

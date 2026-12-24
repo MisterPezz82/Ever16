@@ -34,7 +34,7 @@ So every scene has its own hand-picked set, by which I mean a computer picked th
 
 The arcade hides a strip down each side of the picture. We faithfully hid it too. I didn't like it, so from 0.5 the picture goes right to the edges. Accuracy matters enormously to me until it's slightly annoying.
 
-The story pictures had to keep their black frame. In 0.7 the frame ended eight dots too soon, which left Paul in the boat with a slice of his back missing and a strip of sky where it should have been. 0.8 puts Paul back together. In simulation, anyway. The verdict from the sofa is still to come.
+The story pictures had to keep their black frame. In 0.7 the frame ended eight dots too soon, which left Paul in the boat with a slice of his back missing and a strip of sky where it should have been. 0.8 puts Paul back together, and the sofa has confirmed it.
 
 ## A computer with a flat battery
 
@@ -50,9 +50,9 @@ The Mega Drive can draw 320 dots of sprites on one line. The car, the players an
 
 While we were there, we found a crash in the arcade game itself. If it runs out of room for new things, it writes the next one over its own list of free places. We only saw it by leaping straight to the last boss, but it's fixed anyway. I'd like it noted that I've finally found somebody else's bug.
 
-## The boss I haven't fought
+## The boss I put off
 
-The giant ape was the other busy spot. That's smooth on my console now. The last boss is fine in simulation, and I haven't tried it on the real thing. There are two possible reasons for that. One is time. The other is that I'd have to be good at E-Swat.
+The giant ape was the other busy spot. That's smooth on my console now. The last boss I left for a while, for two reasons. One was time. The other was that I'd have to be good at E-Swat. I have now tried him on the real thing and he works. I make no claims about how I did.
 
 ## My one good idea
 
@@ -80,7 +80,7 @@ So every weapon was fired at that boss in the arcade version, in MAME. Most shot
 
 I did find one real fault. Rescue everyone and a sign comes up telling you to go to the exit. On my console it flickered, letters were missing and the game started dropping frames, just as I needed to leave.
 
-The arcade writes that sign and wipes it again on every other picture. Our console was laying out all the letters from scratch each time, like a man repainting a shop front whenever someone blinks. In 0.3 the letters stay put and are simply shown or hidden. In simulation it went from losing 34 pictures in every hundred to 4 at most. I've since run 0.3 on my console, and my full technical report was that it runs fine. I didn't mention the sign, which is either a good sign or no sign at all.
+The arcade writes that sign and wipes it again on every other picture. Our console was laying out all the letters from scratch each time, like a man repainting a shop front whenever someone blinks. In 0.3 the letters stay put and are simply shown or hidden. In simulation it went from losing 34 pictures in every hundred to 4 at most. I've since tried 0.3 on my console, and the sign works. My full technical report was that it runs fine, and I had to be asked twice about the sign.
 
 ## Bring your own arcade
 
