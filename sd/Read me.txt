@@ -20,7 +20,7 @@ C on the title screen opens the options.
 
 E-Swat 0.3 has run on my console, but its last boss hasn't been tried there.
 Riot City 0.7 has run on my console. 0.8 has only run in simulation so far.
-Alien Syndrome 0.1 has run on my console. 0.2 has only run in simulation so far.
+Alien Syndrome 0.2 has run on my console. The "go to the exit" sign flickers.
 
 Help, source and credits: https://github.com/MisterPezz82/Ever16
 Licences: NOTICES.txt

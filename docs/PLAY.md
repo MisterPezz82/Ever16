@@ -58,6 +58,10 @@ All three games are for one or two players, on free play.
 
 In the pause menu, up and down choose, and left, right or a button switches dithering. **Start** or **RESUME** goes back. There's no pause during story scenes, while choosing a character or between stages.
 
+### If your shots go through the first alien boss
+
+That's the arcade game, not a fault. I checked, having complained about it. Its body ignores every shot. Aim for the thin mouth just below the yellow lump while it's open. When the yellow head breaks loose, shoot that in its open mouth. Bombs fly over everything and only hurt where they land.
+
 ## Options
 
 | Riot City | E-Swat |

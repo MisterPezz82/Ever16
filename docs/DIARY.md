@@ -68,7 +68,13 @@ Version 0.1 ran on my console and round 1 was really good. The character select 
 
 The title flickered too. Its panels slide in and land, and the arcade moves each one from one layer to another at the very moment our console was peeking. For a frame or two it was on neither. Now the console waits until the arcade has finished, as you would with anyone getting changed.
 
-I found both by pointing a camera at the telly, at 60 pictures a second. Both are fixed in simulation. The sofa has yet to rule.
+I found both by pointing a camera at the telly, at 60 pictures a second. 0.2 fixed them, and the sofa has ruled in its favour.
+
+## It isn't broken, you're just missing
+
+Then I reported a serious fault. I'd picked up a better gun, and my shots were going straight through the first boss.
+
+So every weapon was fired at that boss in the arcade version, in MAME. Most shots go straight through it there too. Its body ignores everything. You have to hit the thin mouth under the yellow lump, and only while it's open. I had found an authentic reproduction of a 1987 arcade game being better than me.
 
 ## Bring your own arcade
 

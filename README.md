@@ -64,7 +64,7 @@ The arcade could show thousands of colours. The Mega Drive gets 64 at a time and
 | E-Swat 0.2 | "Seems to run great" |
 | **E-Swat 0.3, this one** | The police car keeps its bumper, and the big ape fight is smooth. **The last boss hasn't been tried on a console**, partly because I'd have to get there |
 | Alien Syndrome 0.1 | Round 1 "seems really good", and the bosses' flicker is hardly noticeable. The character select screen was missing some faces, and the title flickered as it came together |
-| **Alien Syndrome 0.2, this one** | **Not reported yet.** It fixes both of those in simulation. I haven't reported on the sound either, which is an odd thing to forget |
+| **Alien Syndrome 0.2, this one** | The title, the character select screen and the sound all seem right. When the "go to the exit" sign comes up, it flickers and the game drops frames until the round ends |
 
 Everything else is simulation. Every stage of all three games has been run there with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
 
