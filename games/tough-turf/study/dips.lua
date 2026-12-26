@@ -1,0 +1,1 @@
+for t,p in pairs(manager.machine.ioport.ports) do for n,x in pairs(p.fields) do if x.type_class=='dipswitch' then local z=t..' '..n..string.format(' mask %x def %x ',x.mask,x.defvalue); for v,s in pairs(x.settings) do z=z..string.format(' %x=%s',v,s) end; print(z) end end end; manager.machine:exit()

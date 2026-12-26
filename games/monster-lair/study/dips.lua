@@ -1,0 +1,1 @@
+local m=manager.machine; for t,p in pairs(m.ioport.ports) do for n,x in pairs(p.fields) do if x.settings then local l={}; for v,k in pairs(x.settings) do l[#l+1]=string.format('%x=%s',v,k) end if #l>0 then print(t,n,string.format('%x',x.mask),x.defvalue,table.concat(l,' | ')) end end end end m:exit()

@@ -22,9 +22,30 @@ Every picture here is a **simulation screenshot**. The game runs in MAME's Mega 
 | ![An explosion on an armoured car](screens/eswat-armour.png) | ![A hall with a world map](screens/eswat-map-room.png) |
 | ![Pause menu](screens/eswat-pause.png) | ![Options](screens/eswat-options.png) |
 
+## Shinobi 0.1
+
+| | |
+|:--:|:--:|
+| ![Title screen](screens/shinobi-title.png) | ![Mission 1-2, with a familiar man in blue on the wall](screens/shinobi-wall.png) |
+| ![Mission 2-3, a harbour at night](screens/shinobi-harbour.png) | ![Mission 5-2, a bamboo forest](screens/shinobi-garden.png) |
+
+## Wonder Boy III: Monster Lair 0.1
+
+| | |
+|:--:|:--:|
+| ![Title screen](screens/lair-title.png) | ![Round 1](screens/lair-round1.png) |
+| ![Round 6's boss](screens/lair-boss6.png) | ![Round 9's boss](screens/lair-boss9.png) |
+
+## Tough Turf 0.1
+
+| | |
+|:--:|:--:|
+| ![The title over a stage](screens/turf-title.png) | ![Stage 1](screens/turf-stage1.png) |
+| ![Stage 2](screens/turf-stage2.png) | ![Options](screens/turf-options.png) |
+
 ## Alien Syndrome
 
-Taken from a build shortly before 0.3. Only the exit sign and the title's timing have changed since.
+Taken from a build shortly before 0.3. Only the exit sign, the title's timing and some lettering have changed since.
 
 | | |
 |:--:|:--:|

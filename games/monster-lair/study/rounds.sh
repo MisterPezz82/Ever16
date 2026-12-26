@@ -1,0 +1,3 @@
+# rounds.sh: real wb33 against the merged program, each round with its flying part and boss. Prints pictures compared and how many differ
+cd "$(dirname "$0")/.."; one(){ k=$1; for v in "wb33 NAME=real_r$k" "wb32d NAME=merged_r$k MERGED=1"; do T=900 bash study/lua.sh study/hash.lua $v SEED=${S:-$k} ROUND=$k FRAMES=${FRAMES:-9500} NOSNAP=1 >build/out/hr_${v%% *}_$k.txt; done
+ echo "round $k: $(paste -d'|' build/out/hash_real_r$k.txt build/out/hash_merged_r$k.txt | awk -F'|' '{n++; if($1!=$2){d++; if(!w)w=$1}} END{print n" pictures, "d+0" differ, first "w}') $(awk '{print $3"/"$5}' build/out/hr_wb33_$k.txt | uniq | tr '\n' ' ')"; }; export -f one; for k in ${@:-$(seq 1 14)}; do echo $k; done | xargs -P 2 -I{} bash -c 'one {}'

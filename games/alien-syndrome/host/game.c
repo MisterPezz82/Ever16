@@ -87,7 +87,7 @@ static s16 hs[2],vs[2];
 static u8 bigjob,on_next,shown,want_now; static u8 cram_new; static volatile u8 ready;
 static u16 cram[64];
 struct cellup { u16 dst,code; };        /* code 0xffff: clear */
-COLD static struct cellup cellq[512]; static volatile u16 cq_in,cq_out; static u8 cq_full;
+static struct cellup cellq[1024]; static volatile u16 cq_in,cq_out; static u8 cq_full;
 u16 stat_late,stat_alloc,stat_defer,stat_big,stat_frames,stat_bgfail,stat_norec,stat_recol,stat_skip,stat_units;
 #ifdef TIMED
 #define MARK(n) (R16(0x2f1000)=(n))
@@ -214,7 +214,7 @@ static void picture2(void) {
         struct cellup *c=&cellq[cq_out]; CTRL=VRAMCMD(c->dst);
         if(c->code==0xffff) for(u16 k=0;k<8;k++) DATAL=0;
         else { const volatile u32 *s=(const volatile u32 *)(TEXTW+((u32)c->code<<5)); DATAL=*s++; DATAL=*s++; DATAL=*s++; DATAL=*s++; DATAL=*s++; DATAL=*s++; DATAL=*s++; DATAL=*s; }
-        cq_out=(cq_out+1)&511;
+        cq_out=(cq_out+1)&1023;
     }
     PV(4);
     if(!bigjob && want && !shown) { shown=1; if(R8(0xc00008)>=224 || R8(0xc00008)<4) VREG=0x8174; else on_next=1; }
@@ -348,10 +348,20 @@ static void recolour(void) {
 /* ---- text: small sprites of up to 4x2 cells over everything, laid where the letters are */
 static u16 tcell[28][40]; COLD static u16 traw[28][40]; static u16 tspot[28][40];  /* tspot: which tile of which unit shows a cell, + 1 */
 static u8 trow[28]; static u8 sprunits,textmany;
-static void cellput(u16 dst,u16 code) { u16 n=(cq_in+1)&511; if(n==cq_out) { cq_full=1; return; } cellq[cq_in].dst=dst; cellq[cq_in].code=code; cq_in=n; }
+static void cellput(u16 dst,u16 code) { u16 n=(cq_in+1)&1023; if(n==cq_out) { cq_full=1; return; } cellq[cq_in].dst=dst; cellq[cq_in].code=code; cq_in=n; }
 COLD static u16 tvram[NT][8];   /* what each unit's 8 tiles hold, or will once the queue is done */
 static u16 tplace(u16 t) { return t<16?1664+(t<<3):t<24?1984-128+(t<<3):t==24?1944:t<TEXT2?BGN-TEXT1*8+(t<<3):SPR0+(SPRLESS-TEXT2)*8+(t<<3); }
 static void tile_put(u16 t,u16 k,u16 w) { if(tvram[t][k]==w) return; tvram[t][k]=w; cellput((tplace(t)+k)<<5,w?w&0xfff:0xffff); }
+/* many new letters at once, as a page of text, take several pictures to copy, 32 each. A unit is not shown before its own are there: tend is where the queue has to be by then */
+#define PERPIC 32
+static u16 tend[NT]; static u8 twait[NT],tunit[NT],tpend;
+static void wait_for(u16 p) { if(!cq_full && ((cq_in-cq_out)&1023)<=PERPIC) return; tend[p]=cq_in; twait[p]=1; tpend=1; }     /* what fits in one picture is there in time */
+static u8 coming(u16 p) {
+    if(!twait[p]) return 0;
+    if(cq_full) return 1;
+    u16 o=cq_out,d=(tend[p]-o)&1023; if(d>PERPIC && d<=((cq_in-o)&1023)) return 1;
+    twait[p]=0; return 0;
+}
 /* GO TO THE EXIT: from the last comrade on, the arcade writes it and wipes it again in turn, a picture each, until the round ends. Its letters then stay in
    video memory here, and only its sprites come and go. sign: 1 it is up, in these turns. The arcade may be writing or wiping it at this very moment,
    so its letters are taken from here and not from the arcade's memory */
@@ -382,7 +392,7 @@ static void text(void) {
             *raw=w; if(!(w&0x1ff) || blank(w&0x1ff)) w=0; else w|=0x8000;
             if(w==*t) continue;
             if(!w) { trow[r]--; tlist=1; } else if(!*t) { trow[r]++; tlist=1; }
-            { u16 q=tspot[r][c]; if(q) { q--; tile_put(q>>3,q&7,w); } }
+            { u16 q=tspot[r][c]; if(q) { q--; tile_put(q>>3,q&7,w); wait_for(q>>3); } }
             *t=w;
         }
     }
@@ -430,17 +440,19 @@ static void text_lay(void) {
             if(j==nt) continue;
             p=j; held_by[p]=*q; u16 *c=q->cell,*z=SPOT(c),k=p<<3;
             for(u16 x=w;x;x--,z++,c++) { z[0]=k+1; tile_put(p,k&7,c[0]); k++; if(h==2) { z[40]=k+1; tile_put(p,k&7,c[40]); k++; } }
+            wait_for(p);
         }
+        tunit[ntsat]=p;
         (*o)[0]=q->y; (*o)[1]=((w-1)<<10)|((h-1)<<8); (*o)[2]=attr|tplace(p); (*o)[3]=q->x; o++; ntsat++;
     }
 }
 static void text_sprites(void) {
     if(tlist) text_lay();
-    if(cq_full && cq_in==cq_out) { cq_full=0; for(u16 i=0;i<NT;i++) for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; for(u16 i=0;i<NT;i++) unit_drop(i); tlist=1; }        /* more changed than there was room to note */
     const u32 *t=(const u32 *)tsat; u32 *s=(u32 *)sat[nsat]; u16 n=nsat;
     if(sign && !sign_ready && cq_in==cq_out) sign_ready=1;      /* all its letters have been copied */
     u16 skip=sign && !(sign_on && sign_ready)?128+SIGN_ROW*8:0;
-    for(u16 i=ntsat;i && n<80;i--) { if(*(const u16 *)t==skip) { t+=2; continue; } *s++=*t++|(u16)++n; *s++=*t++; }
+    if(tpend) { tpend=0; for(u16 i=0;i<ntsat && n<80;i++,t+=2) { if(coming(tunit[i])) { tpend=1; continue; } if(*(const u16 *)t==skip) continue; *s++=t[0]|(u16)++n; *s++=t[1]; } }
+    else for(u16 i=ntsat;i && n<80;i--) { if(*(const u16 *)t==skip) { t+=2; continue; } *s++=*t++|(u16)++n; *s++=*t++; }
     nsat=n;
 }
 /* ---- the arcade's sprites */
@@ -532,6 +544,8 @@ static void text_room(u8 su) {
     sprunits=su; forget_sprites(); tlist=1;
     for(u16 i=TEXT2;i<NT;i++) { unit_drop(i); for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; }
 }
+/* more letters changed than there was room to note: once the queue is empty all are asked for again */
+static void cells_again(void) { cq_full=0; for(u16 i=0;i<NT;i++) { unit_drop(i); for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; } text_all=1; }
 static void new_fit(void) {
     fit_now=fit_want; blend_now=blend; const struct fit *f=fit=&TB->fits[fit_now+(blend_now?0:TB->nfit)]; u16 i;
     for(i=0;i<192;i++) line[i]=f->line[i];
@@ -542,7 +556,7 @@ static void new_fit(void) {
     { u16 n=0; for(const u16 *p=f->live;*p!=0xffff;p+=2) { u16 *c=&cram[p[1]]; i=0; while(i<n && lives[i].to!=c) i++; if(i==n && n<16) { lives[n].from=&cur[p[0]]; lives[n++].to=c; } } lives[n].to=0; }
     whole=fit_now==0; cram_new=1; pal_all=1; newkeys=1; valid=0; text_all=1; forget_sprites();
     for(i=0;i<NT;i++) { unit_drop(i); for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; }
-    cq_in=cq_out;
+    cq_in=cq_out; cq_full=0;
 }
 /* the first form of the last boss needs far more sprites on a line than the console draws. The front layer has nothing else to show there,
    so the biggest part of it goes on that: from the tiles its sprite art has in video memory, which tools/cut.py keeps on one grid for this */
@@ -609,7 +623,7 @@ static void build2(void) {
       u8 ff=front>>fit_now&1,tp=fit_now==FACES || (text>>fit_now&1); if(ff!=fg_front || tp!=textplane) { fg_front=ff; textplane=tp; valid=0; newkeys=1; text_all=1; } }
     MARK(9); if(menu) nobs=0; else objects(looks,TB->rows); MARK(0x89);
     MARK(3); palettes(); if(nrecol) for(u16 i=0;i<8;i++) if(recol[i]) text_recol=1;
-    MARK(0x83); MARK(4); MARK(11); background(); MARK(0x8b); if(!textplane) { MARK(12); text(); MARK(0x8c); MARK(13); text_sprites(); MARK(0x8d); } MARK(0x84);
+    MARK(0x83); MARK(4); MARK(11); background(); MARK(0x8b); if(cq_full && cq_in==cq_out) cells_again(); if(!textplane) { MARK(12); text(); MARK(0x8c); MARK(13); text_sprites(); MARK(0x8d); } MARK(0x84);
     MARK(5); background_done(); if(fit_now==7) { rowdirty[0]=0; edges&=~3; } if(fit_now==FACES) { rowdirty[1]=0; edges&=~12; } recolour(); MARK(0x85); MARK(6); sprites(); MARK(0x86);
     if(nrecol) for(u16 i=0;i<192;i++) recol[i]=0;
     MARK(7); if(fit_now==7 || big_on) big_part(); if(fit_now==FACES) faces(); emit(fg_front?2:3); MARK(0x87); COUNTS;
@@ -688,9 +702,9 @@ static void pause(void) {
     if(!((st&1) && !(SEEN(0xc200)&0x200)) && !((st&2) && !(SEEN(0xc280)&0x200))) return;
     held=1; build(); show(); build(); show();       /* the arcade ends the step it is in */
     for(u16 r=0;r<P_ROWS;r++) for(u16 c=0;c<40;c++) { save[r][c]=t[r*64+c]; t[r*64+c]=0; }
-    pad_new=start_new=0; beep(SND_SET); pause_draw(at);
+    u8 fresh=20; pad_new=start_new=0; beep(SND_SET); pause_draw(at);
     for(;;) {
-        build(); show(); u8 p=pad_new; pad_new=0;
+        build(); show(); u8 p=pad_new; pad_new=0; if(fresh) { fresh--; p&=0x30; }      /* someone who was firing as they paused does not mean RESUME */
         if(start_new || (at==0 && (p&2))) break;
         if(p&0x30) { at^=1; beep(SND_MOVE); }
         else if(at==1 && (p&0xc2)) { blend^=1; beep(SND_SET); }

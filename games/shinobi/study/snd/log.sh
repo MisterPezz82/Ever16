@@ -1,0 +1,2 @@
+# log.sh NAME:ROUND ...: the arcade game's sound in MAME, with every write to its sound chips
+cd "$(dirname "$0")/../.."; for x in "$@"; do IFS=: read n v <<<"$x"; o=build/snd/$n; mkdir -p $o; (env OUT=$o ${v//,/ } SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 110 mame shinobi5 -rompath rom -video none -sound none -samplerate 62500 -wavwrite $o/a.wav -nothrottle -skip_gameinfo -autoboot_delay 0 -autoboot_script study/snd/log.lua -noreadconfig -cfg_directory /tmp/cs$n -nvram_directory /tmp/ns$n >$o/mame.log 2>&1; ls -la $o | tail -4) & done; wait

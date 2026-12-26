@@ -1,0 +1,1 @@
+local m=manager.machine; for k,r in pairs(m.memory.regions) do if k:match('soundcpu') then local f=io.open('build/rgn_soundcpu.bin','wb'); local t={}; for i=0,r.size-1 do t[#t+1]=string.char(r:read_u8(i)) end; f:write(table.concat(t)); f:close(); print('REGION',k,r.size) end end; m:exit()

@@ -1,24 +1,28 @@
 EVER16
-Riot City 0.8, E-Swat 0.3 and Alien Syndrome 0.3 for the Mega EverDrive Pro,
-by Pezz 82
+Riot City 0.8, E-Swat 0.3, Alien Syndrome 0.3 with a letter fix, Shinobi 0.1,
+Monster Lair 0.1 and Tough Turf 0.1 for the Mega EverDrive Pro, by Pezz 82
 
 You need a Mega Drive or Genesis at 60 Hz, EverDrive OS 4.08 or later, and
-your own MAME ROM sets: riotcity.zip, eswat.zip, aliensyn.zip or any of them.
-No games are included.
+your own MAME ROM sets, one or more of these: riotcity.zip, eswat.zip,
+aliensyn.zip, shinobi5.zip, wb33.zip, tturfu.zip. If your sets are split, you
+also need the parents: shinobi.zip, wb3.zip, tturf.zip. No games are included.
 
 1. Back up your SD card.
 2. Copy the MEGA folder here onto the root of the card. Merge it with the
    MEGA folder already there. Don't replace that one.
 3. Open "Ever16 converter.html" in your web browser and drop your ZIP files
    onto it. Nothing is uploaded, and it works without the internet.
-4. Save the game it makes and copy it anywhere on the card outside MEGA.
-5. Open Riot City.rct, E-Swat.esw or Alien Syndrome.als from the EverDrive
-   menu.
+4. Save the games it makes and copy them anywhere on the card outside MEGA.
+5. Open a game from the EverDrive menu.
 
-A and B are the arcade's buttons. Start joins in, and pauses during a game.
+A, B and C are the arcade's buttons. Start joins in, and pauses during a game.
 C on the title screen opens the options.
 
-All three games are tested and working on my console.
+Had Ever16 0.2? Convert Alien Syndrome again to get its letter fix.
+
+All six games run on my console. Known faults: Shinobi's changes between
+scenes look glitchy, and Tough Turf starts with a lorry that has no road
+behind it.
 
 Help, source and credits: https://github.com/MisterPezz82/Ever16
 Licences: NOTICES.txt

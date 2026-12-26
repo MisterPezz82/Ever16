@@ -1,0 +1,2 @@
+# lua.sh SCRIPT [SET] [VAR=x ...]: run a study script in MAME
+cd "$(dirname "$0")/.."; L=$1; S=${2:-wb33}; shift; shift; t=$(mktemp -d /tmp/monster-lairXXXXXX); env OUT=build/out "$@" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout ${T:-300} mame $S -rompath rom -video none -sound none -nothrottle -skip_gameinfo -autoboot_script $L -autoboot_delay 0 -cfg_directory $t -nvram_directory $t -snapshot_directory build/out -noreadconfig 2>&1 | grep -vE 'ALSA|Warning: -video' | head -c ${MAX:-8000}; rm -rf $t

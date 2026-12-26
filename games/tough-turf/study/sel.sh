@@ -1,0 +1,2 @@
+# sel.sh: recordings of the arcade's character select screen in MAME, one and two players: build/rec/sel1, sel2
+cd "$(dirname "$0")/.."; for n in sel1 sel2; do ( d=build/rec/$n; mkdir -p $d; env TWO=${n#sel} OUT=$d SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 90 mame aliensyn -rompath rom/set -video none -sound none -nothrottle -skip_gameinfo -autoboot_script study/sel.lua -autoboot_delay 0 -snapshot_directory $d -cfg_directory /tmp/a$RANDOM -nvram_directory /tmp/b$RANDOM -noreadconfig 2>&1 | head -c 5000 >$d/log ) & done; wait

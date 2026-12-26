@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What both games need: reading and writing numbers the 68000's way round, System 16 artwork, and cutting it into Mega Drive sprites.
+// What all the games need: reading and writing numbers the 68000's way round, System 16 artwork, and cutting it into Mega Drive sprites.
 export const W=(b,a)=>b[a]<<8|b[a+1], L=(b,a)=>(b[a]*0x1000000+(b[a+1]<<16|b[a+2]<<8|b[a+3])), S=(b,a)=>W(b,a)<<16>>16;
 /** a byte array that grows */
 export class Out{
@@ -22,8 +22,8 @@ export function tiles(g){
     return t;}
 /** one byte a dot to the console's two dots a byte */
 export function pack(t){const o=new Uint8Array(t.length/2);for(let i=0;i<o.length;i++)o[i]=t[2*i]<<4|t[2*i+1];return o;}
-/** cut a picture {w,h,d} into console sprites of up to 4x4 tiles: [[x,y,tiles across,tiles down]]. grid: all of them on one grid of 8 */
-export function cut(m,grid=false){
+/** cut a picture {w,h,d} into console sprites of up to 4x4 tiles: [[x,y,tiles across,tiles down]]. grid: all of them on one grid of 8. weight: how much dots on a line count */
+export function cut(m,grid=false,weight=0.15){
     if(!m)return[];
     const {w:X,h:H,d}=m,any=(x0,x1,y0,y1)=>{x1=Math.min(x1,X);y1=Math.min(y1,H);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(d[y*X+x])return true;return false;};
     const next=new Array(H+1).fill(null);let n=null;
@@ -41,7 +41,7 @@ export function cut(m,grid=false){
         let o=null;
         for(const h of[8,16,24,32]){
             const s=strip(y,h);let t=0,w=0;for(const a of s){t+=a[2]*a[3];w+=a[2];}
-            const r=best(Math.min(H,y+h)),c=s.length*2.5+t+0.15*w*(h/8)+r[0];
+            const r=best(Math.min(H,y+h)),c=s.length*2.5+t+weight*w*(h/8)+r[0];
             if(o===null||c<o[0])o=[c,s.concat(r[1])];}
         memo.set(y,o);return o;};
     return best(0)[1];}

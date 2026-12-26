@@ -82,6 +82,32 @@ I did find one real fault. Rescue everyone and a sign comes up telling you to go
 
 The arcade writes that sign and wipes it again on every other picture. Our console was laying out all the letters from scratch each time, like a man repainting a shop front whenever someone blinks. In 0.3 the letters stay put and are simply shown or hidden. In simulation it went from losing 34 pictures in every hundred to 4 at most. I've since tried 0.3 on my console, and the sign works. My full technical report was that it runs fine, and I had to be asked twice about the sign.
 
+## Three at once
+
+One second-hand arcade board had now fitted in the cartridge, so naturally I asked for three more. **Shinobi**, **Monster Lair** and **Tough Turf** all use the same FPGA design. Nobody had to build a new one each time. The game file tells it where everything lives, like leaving a note for the babysitter.
+
+I also left the PC on overnight so that it could get on with things. I went to bed. This is the most productive I have ever been.
+
+## The blue screen of Monster Lair
+
+Shinobi ran first time. Tough Turf ran first time. Monster Lair showed me a blue screen, and I sat there for a bit in case it was artistic.
+
+The launcher adds up the whole of the game file to check that it arrived safely. Monster Lair's file was shorter than the others, so the launcher carried on past the end and added up whatever the last game had left lying about in memory. In simulation that part of the memory was always spotless. On my cartridge it was not. I run a cartridge the way I run a kitchen.
+
+The file is the full length now, and the simulator gets rubbish tipped into its memory before every run. My verdict on the new version was "perfect", which I believe is the first time I've used that word about anything in this diary.
+
+## A chip that reads the joystick
+
+Tough Turf's arcade board has a protection chip, there to stop people copying the game. As far as I can tell, its duties are reading the joystick, passing on the sound commands and tapping the processor on the shoulder. We've replaced it with 70 bytes. I've had jobs like that.
+
+## A lorry from nowhere
+
+Two things are still wrong, and I found both of them, by looking.
+
+When Shinobi goes from one scene to the next, the picture dissolves in little squares. Ours leaves some of the squares out, so it looks less like a dissolve and more like a fault. And Tough Turf begins with a lorry pulling in at the left, except that we also show the strip the arcade kept covered, and in that strip there's no road. There's just a lorry, and the void.
+
+I suggested hiding the lorry's surroundings until it has parked. Both are being worked on. For now, please think of it as a very modern lorry.
+
 ## Bring your own arcade
 
 I can't give you the games, so there's a converter. It's a single web page that runs on your own PC, and it makes exactly the file I've got or it doesn't make one at all. If a file's missing, it tells you which one. I find it a bit smug.

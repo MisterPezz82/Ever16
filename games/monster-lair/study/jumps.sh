@@ -1,0 +1,2 @@
+one(){ T=200 MAX=4000 bash study/lua.sh study/jumptest.lua wb32d JUMP=$1 PART=$2 SAFE=${3:-1} FRAMES=${4:-3000} >build/out/jt_$1_$2_${3:-1}.txt; echo "$1 $2 ${3:-1}: $(grep part build/out/jt_$1_$2_${3:-1}.txt | awk '{print $1":"$3"/"$5"/"$7}' | tr '\n' ' ') $(grep deaths build/out/jt_$1_$2_${3:-1}.txt)"; }
+export -f one; { for j in $(seq 0 13); do echo $j 1; echo $j 2; done; echo 6 0; echo 4 2 0 9000; echo 4 2 1 9000; echo 7 0 0 9000; echo 7 0 1 9000; } | xargs -P ${P:-2} -L1 bash -c 'one $0 $1 $2 $3'

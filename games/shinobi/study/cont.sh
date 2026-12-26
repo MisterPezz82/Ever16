@@ -1,0 +1,2 @@
+# cont.sh: continue in free play without a coin, in MAME (study/cont.lua): build/cont/0 without Start, 1 with it
+cd "$(dirname "$0")/.."; for p in 0 1; do d=build/cont/$p; rm -rf $d; mkdir -p $d; OUT=$d PRESS=$p SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 160 mame shinobi5 -rompath rom -video none -sound none -nothrottle -skip_gameinfo -autoboot_script study/cont.lua -autoboot_delay 0 -snapshot_directory $d -cfg_directory /tmp/shinobi_c$p -nvram_directory /tmp/shinobi_n$p -noreadconfig >$d/log 2>&1 & done; wait

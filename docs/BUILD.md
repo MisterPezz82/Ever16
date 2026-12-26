@@ -11,6 +11,7 @@ You don't need any of this to play. It's for the curious and the brave.
 | `converter` | Makes the game files from your ROMs. `page.html` and `src` become the single web page |
 | `converter/data` | What the converter adds: our console code, colour choices and lists of addresses. Built by `make-data.py` |
 | `games/*/host` | The code that runs beside the arcade program on the console, in C and 68000 assembly |
+| `games/system16-core` | The FPGA design, launcher and simulation that Shinobi, Monster Lair and Tough Turf share |
 | `games/*/launcher` | The small program the EverDrive starts first |
 | `games/*/rtl`, `fpga` | The FPGA design and its Quartus project, for the Mega EverDrive Pro's EP4CE15 |
 | `games/*/tools`, `sim`, `study` | Workshop scripts: colour fitting, simulation and measurements |
@@ -19,7 +20,7 @@ The workshop scripts are here as they were used, warts and all. Several need you
 
 ## No ROM data, on purpose
 
-`converter/data` has no arcade artwork, sound, programs or colour tables. Where Riot City's and E-Swat's console code repeats a few arcade instructions, `host/crt.S` leaves a hole marked `ARCADE`, and the converter fills it from your ROMs. The arcade's colours are fetched the same way. Before release, every public file was searched for pieces of all three ROM sets. All that turned up were number lists such as 1, 2, 3 and ordinary words.
+`converter/data` has no arcade artwork, sound, programs or colour tables. Where Riot City's and E-Swat's console code repeats a few arcade instructions, `host/crt.S` leaves a hole marked `ARCADE`, and the converter fills it from your ROMs. Shinobi has one for 24 colours in `host/game.c`. The arcade's colours are fetched the same way. Before release, every public file was searched for pieces of all six ROM sets. All that turned up were number lists such as 1, 2, 3, ordinary words, and scraps of up to 15 bytes such as a loop that clears memory, which every 68000 programmer writes much the same way.
 
 ## The converter
 
@@ -33,36 +34,42 @@ That uses Python only. The command line version, `node converter/convert.mjs`, n
 |---|---|---|
 | `Riot City.rct` | 3,735,552 | `f5b7139d0a09fcf7e18c23daf324cdc757a231fa57d589cb38e551c3f7e8395f` |
 | `E-Swat.esw` | 3,997,696 | `487f0cd1a0291eab373a70600ed783664b972ac452d38438f3386caf3ced92c4` |
-| `Alien Syndrome.als` | 3,997,696 | `bda7a0d80566a7130462fed46fa6d63d327a146a5312ed898f108b051f4439c6` |
+| `Alien Syndrome.als` | 3,997,696 | `b9e17e90145dd0d5e5387dc1aa2a79281df6c329ede3577c9f31b389e7fb927a` |
+| `Shinobi.s16` | 3,997,696 | `7f6a4c24e4046ff09a35659e19ded2f5b91a05c784be3afc753d0f0511bd9804` |
+| `Monster Lair.s16` | 3,997,696 | `78bcb30ff2bca9abf91686ec6d2795366604be123bb56ee58a29e6231cb792be` |
+| `Tough Turf.s16` | 3,997,696 | `615db03242aa8a8dda19e2908e56d0c0a82cacac87235aa79cbf4d87b22ab4a9` |
 
-What it does: undoes E-Swat's FD1094 encryption with the key from your set, moves the arcade's hardware addresses to where the cartridge has them, repacks tiles, cuts the arcade's big sprites into Mega Drive ones, then adds the console code, colour choices and sound data. Alien Syndrome's program goes in unchanged.
+What it does: undoes E-Swat's and Monster Lair's FD1094 encryption with the key from your set, moves the arcade's hardware addresses to where the cartridge has them, repacks tiles, cuts the arcade's big sprites into Mega Drive ones, then adds the console code, colour choices and sound data. Alien Syndrome's and Shinobi's programs go in unchanged. Monster Lair's has four places changed so that Start continues without a coin. Tough Turf's gets the 70 bytes in `games/tough-turf/tools/mcu.S`, which do the work of the board's 8751.
 
 ## Console code and FPGA
 
-Use Linux or WSL with `gcc-m68k-linux-gnu` and Python 3. From `games/riot-city`, `games/e-swat` or `games/alien-syndrome`:
+Use Linux or WSL with `gcc-m68k-linux-gnu` and Python 3. From a game's folder:
 
 ```sh
 bash tools/host.sh LIVE
 bash tools/launcher.sh
 ```
 
+For Shinobi, Monster Lair and Tough Turf, run the second line in `games/system16-core` instead. To run their simulations, copy that folder's `rtl`, `fpga`, `launcher`, `sim` and `tools` into the game's folder, keeping the game's own files where both have one.
+
 `build/app.md` is the launcher. It's a Mega Drive program, not a Markdown file. A rebuild gives the same bytes as the release with GCC from Ubuntu's packages, but another version may not.
 
-The FPGA build uses Quartus II 13.1 with Cyclone IV E support. `tools/fit.sh` (Riot City) and `tools/quartus.sh` (the other two) expect the same isolated setup as [EverBoy](https://github.com/MisterPezz82/EverBoy/blob/main/docs/BUILD.md). With Quartus on your own path, copy `rtl/*.hex` (and Alien Syndrome's `rtl/*.mem`) into `fpga` and open `fpga/mega-pro.qpf`. The result goes on the card as `mapper.rbf`.
+The FPGA build uses Quartus II 13.1 with Cyclone IV E support. `tools/fit.sh` (Riot City) and `tools/quartus.sh` (all the others) expect the same isolated setup as [EverBoy](https://github.com/MisterPezz82/EverBoy/blob/main/docs/BUILD.md). With Quartus on your own path, copy `rtl/*.hex` (and `rtl/*.mem`, where there are any) into `fpga` and open `fpga/mega-pro.qpf`. The result goes on the card as `mapper.rbf`.
 
-| | Riot City | E-Swat | Alien Syndrome |
-|---|---|---|---|
-| Logic elements, of 15,408 | 7,632 | 8,334 | 13,595 |
-| Worst setup slack | 2.108 ns | 1.440 ns | 2.349 ns |
+| | Riot City | E-Swat | Alien Syndrome | The other three |
+|---|---|---|---|---|
+| Logic elements, of 15,408 | 7,632 | 8,334 | 13,595 | 13,735 |
+| Worst setup slack | 2.108 ns | 1.440 ns | 2.349 ns | 3.322 ns |
 
-The extra 68000 is why Alien Syndrome fills 88% of the chip. There isn't room for a third idea.
+The extra 68000 is why the last two fill 88% and 89% of the chip. There isn't room for a third idea.
 
 The external pins have no timing constraints, so those figures cover the inside of the chip only.
 
 ## How it was tested
 
 - **On a console:** see the [table on the front page](../README.md#what-actually-ran-on-the-telly).
-- **Stages:** all 18 of Riot City's for 1,800 frames each, and all 15 of E-Swat's for 14,000 frames each, played with random buttons in MAME's Mega Drive. No crash. For Alien Syndrome 0.3, 30 recordings of the arcade game in MAME, covering all seven rounds and their bosses, were played through the console code for 2,600 frames each. No crash and no missing artwork.
-- **FPGA:** the design ran in Verilator beside the emulated console, and every word it returned was compared with a reference: 1,679,759 reads for Riot City 0.8 and 5,132,581 for E-Swat 0.3, which includes one run of a private boss test version. None differed. Alien Syndrome ran the same way with both 68000s and the sound board: 0.2 from the title and through the options to the last boss, and 0.3 through round 1 with the exit sign up for 370 pictures. Some of those runs used private test versions. Every word was right.
+- **Stages:** all 18 of Riot City's for 1,800 frames each, and all 15 of E-Swat's for 14,000 frames each, played with random buttons in MAME's Mega Drive. No crash. For Alien Syndrome 0.3, 30 recordings of the arcade game in MAME, covering all seven rounds and their bosses, were played through the console code for 2,600 frames each. For Shinobi it was 39 recordings and 246,747 frames in all, for Monster Lair 25 of 30,000 frames each, and for Tough Turf 16 of 19,900 frames each. Between them they cover every stage and boss. No crash and no missing artwork.
+- **FPGA:** the design ran in Verilator beside the emulated console, and every word it returned was compared with a reference: 1,679,759 reads for Riot City 0.8 and 5,132,581 for E-Swat 0.3, which includes one run of a private boss test version. None differed. Alien Syndrome ran the same way with both 68000s and the sound board: 0.2 from the title and through the options to the last boss, and 0.3 through round 1 with the exit sign up for 370 pictures. Some of those runs used private test versions. Every word was right. Shinobi, Monster Lair and Tough Turf went from the launcher into play the same way, and through their continue screens, with every word right. Most of their stages have only been through the recordings. Alien Syndrome's letter fix was tested the same way, but the finished file itself only in the pieces it's made of.
 - **Sound:** the board was compared with MAME's, not with a real arcade machine.
-- **Converter:** all three files came out identical to the tested ones, from the command line and from the web page in Chrome and Edge with the network off.
+- **Monster Lair's decrypted program:** run in MAME beside the original encrypted board through all 14 rounds, 9,500 frames each. Every byte of the board's memory matched.
+- **Converter:** all six files came out identical to the tested ones, from the command line and from the web page in Chrome and Edge with the network off.
