@@ -329,72 +329,161 @@ emit:
 23: dbra %d2,20b
     bra.s 8b
 
-/* u32 ov_cells(t,raw,am,mp,col*2,kind,ovv): one row of text in a change of scene. See over() in game.c */
+/* u32 ov_cells(t,raw,am,col*2,kind,ovv): one row of text in a change of scene. See over() in game.c */
     .globl ov_cells
     .macro ovcell k
     move.w -4+\k(%a0),%d0
-    cmp.w -4+\k(%a1),%d0
+    move.w -4+\k(%a1),%d3
+    cmp.w %d0,%d3
     beq.s 9f
-    move.w %d0,%d1
-    and.w %d4,%d1
-    move.b (%a3,%d1.w),%d2
+    move.w %d0,%d2
+    and.w %d4,%d2
+    move.b (%a3,%d2.w),%d2
     beq.s 8f
-    move.w -4+\k(%a1),%d1
-    and.w %d4,%d1
-    move.b (%a3,%d1.w),%d3
+    and.w %d4,%d3
+    move.b (%a3,%d3.w),%d3
     beq.s 8f
     move.w %d0,-4+\k(%a1)
-    cmp.b %d2,%d3
-    beq.s 9f
     addq.w #1,%a6
-    moveq #0,%d0
+    add.b %d3,%d3               /* the top bit: one of the change's own cells */
+    subx.w %d5,%d6
     add.b %d2,%d2
-    addx.w %d0,%d6
-    add.b %d3,%d3
-    subx.w %d0,%d6
+    addx.w %d5,%d6
+    ext.w %d2
     move.w %d7,%d1
     .if \k
     addq.w #2,%d1
     .endif
     and.w #126,%d1
-    move.w (%a4,%d1.w),%d0
-    tst.b %d2
-    bmi.s 7f
-    cmp.b #4,%d2
-    bcs.s 5f
-    move.w %d0,%d3
-    and.w #0x7ff,%d3
-    beq.s 6f
-    cmp.b #4,%d2
-    bne.s 7f
-5:  move.w 2(%a5),%d0
-    bra.s 7f
-6:  move.w (%a5,%d2.w),%d0
-7:  move.w %d0,(%a2,%d1.w)
+    move.w (%a5,%d2.w),(%a2,%d1.w)
     bra.s 9f
 8:  bset #16,%d4
 9:
     .endm
 ov_cells:
     movem.l %d2-%d7/%a2-%a6,-(%sp)
-    movem.l 48(%sp),%a0-%a2/%a4
-    move.l 64(%sp),%d7
-    move.l 68(%sp),%a3
-    move.l 72(%sp),%a5
+    movem.l 48(%sp),%a0-%a2
+    move.l 60(%sp),%d7
+    movem.l 64(%sp),%a3/%a5
     move.l #511,%d4
-    moveq #0,%d2
-    moveq #19,%d5
+    moveq #0,%d5
     move.w ovn,%d6
     suba.l %a6,%a6
-1:  cmpm.l (%a0)+,(%a1)+
-    bne.s 3f
-2:  addq.w #4,%d7
-    dbf %d5,1b
+    .rept 20
+    cmpm.l (%a0)+,(%a1)+
+    beq 1f
+    ovcell 0
+    ovcell 2
+1:  addq.w #4,%d7
+    .endr
     move.w %d6,ovn
     move.l %d4,%d0
     move.w %a6,%d0
     movem.l (%sp)+,%d2-%d7/%a2-%a6
     rts
-3:  ovcell 0
-    ovcell 2
-    bra 2b
+
+/* u32 ov_fast(t,raw,tab,mask): the same for all rows of the mask at once, none of which has text to be seen. tab: a map word for each text code, 0 text.
+   Returns the rows where text has come. ov_n: cells done, a pair as one */
+    .globl ov_fast
+    .macro ovhalf k,cell
+    and.w %d4,%d0
+    add.w %d0,%d0
+    move.w (%a3,%d0.w),%d2
+    beq \cell
+    moveq #\k,%d1
+    add.w %d7,%d1
+    and.w %d6,%d1
+    move.w %d2,(%a2,%d1.w)
+    .endm
+ov_fast:
+    movem.l %d2-%d7/%a2-%a6,-(%sp)
+    movem.l 48(%sp),%a0-%a1/%a3
+    move.l 60(%sp),%d5
+    move.w ovrow,%d3
+    lsl.w #7,%d3
+    movea.w %d3,%a5             /* the row of amap */
+    move.w #511,%d4
+    moveq #126,%d6
+    move.w ovcol,%d7
+    add.w %d7,%d7
+    suba.l %a6,%a6
+    clr.l -(%sp)
+    moveq #0,%d3
+10: lsr.l #1,%d5
+    bcs.s 11f
+    lea 128(%a0),%a0
+    lea 80(%a1),%a1
+    bra 12f
+11: movea.l #amap,%a2
+    adda.w %a5,%a2
+    .set k,0
+    .rept 20
+    cmpm.l (%a0)+,(%a1)+
+    beq.s 4f
+    move.l -4(%a0),%d0
+    move.l -4(%a1),%d3
+    move.l %d0,-4(%a1)
+    addq.w #1,%a6
+    cmp.w %d0,%d3
+    beq.s 3f
+    ovhalf k+2,1f
+3:  swap %d0
+    swap %d3
+    cmp.w %d0,%d3
+    beq.s 4f
+    ovhalf k,1f
+    bra.s 4f
+1:  move.l -4(%a0),%d0          /* text: left to text(), for which the pair has to look unknown */
+    not.l %d0
+    move.l %d0,-4(%a1)
+    st (%sp)
+4:
+    .set k,k+4
+    .endr
+    moveq #78,%d1               /* the column at the edge is like the last */
+    add.w %d7,%d1
+    and.w %d6,%d1
+    move.w (%a2,%d1.w),%d2
+    addq.w #2,%d1
+    and.w %d6,%d1
+    move.w %d2,(%a2,%d1.w)
+    lea 48(%a0),%a0
+    tst.b (%sp)
+    beq.s 12f
+    clr.b (%sp)
+    moveq #0,%d0
+    move.w 2(%sp),%d1           /* rows done so far */
+    bset %d1,%d0
+    or.l %d0,ov_text
+12: addq.w #1,2(%sp)
+    move.w %a5,%d0
+    add.w #128,%d0
+    and.w #4095,%d0
+    movea.w %d0,%a5
+    cmp.w #28,2(%sp)
+    bne 10b
+    addq.l #4,%sp
+    move.w %a6,%d0
+    move.w %d0,ov_n
+    movem.l (%sp)+,%d2-%d7/%a2-%a6
+    rts
+/* u16 ov_count(raw,kind): the change's cells on the screen */
+    .globl ov_count
+ov_count:
+    movem.l 4(%sp),%a0-%a1
+    move.l %d2,-(%sp)
+    move.l %d3,-(%sp)
+    moveq #0,%d0
+    moveq #0,%d2
+    move.w #279,%d3
+1:  .rept 4
+    move.w (%a0)+,%d1
+    and.w #511,%d1
+    move.b (%a1,%d1.w),%d1
+    add.b %d1,%d1
+    addx.w %d2,%d0
+    .endr
+    dbf %d3,1b
+    move.l (%sp)+,%d3
+    move.l (%sp)+,%d2
+    rts

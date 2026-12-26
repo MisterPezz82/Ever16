@@ -174,6 +174,17 @@ static void send_rows(u16 l,u8 off) {
     }
 }
 static u16 rowcost(u16 l) { u16 n=0; for(u32 m=rowdirty[l];m;m&=m-1) n+=4; return n; }
+/* Every stage's map has an empty column at each end, the first of its first page and the last of its last (stage 1 ends earlier, before column 50), and at the ends 7 or 8 dots of it are in the picture. The arcade
+   hides them behind its black frame. Here they get their neighbour's tiles, mirrored, so that road, wall and the lorry of stage 1 go on to the edge */
+static u8 ends[2],ends_was[2];      /* the empty column in view + 1, or 0. Only column 0 is on the left */
+static void send_ends(void) {
+    for(u16 l=0;l<2;l++) {
+        u8 e=ends[l],w=ends_was[l]; if(!e && !w) continue;        /* leaving an end puts the map's own column back: the FPGA takes it for sent */
+        if(e==w && maps!=2 && !rowdirty[l] && !(edges>>(l*2)&3)) continue;
+        ends_was[l]=e; u16 c=(e?e:w)-1,n=!e?c:c?c-1:1,x=e?0x800:0; const volatile u16 *s=(const volatile u16 *)(MAPW+((u32)l<<12)+(n<<1)); u16 d=(l?PLANE_B:PLANE_A)+(c<<1);
+        VREG=0x8f80; CTRL=VRAMCMD(d); for(u16 i=0;i<8;i++) { DATA=s[0]^x; DATA=s[64]^x; DATA=s[128]^x; DATA=s[192]^x; s+=256; } VREG=0x8f02;
+    }
+}
 static u8 split,split_was; static s16 sky;      /* split: the last stage, where the top 7 rows of the back layer go by at a pace of their own */
 static u16 cramv[64];    /* the console's colours as they are sent: held down to a level while the arcade fades */
 static void picture2(void) {
@@ -199,9 +210,9 @@ static void picture2(void) {
     PV(2);
     njobs=0; jobtiles=0; jsrc=0;
     if(maps) {
-        if(maps==2) { maps=1; map_go(0,2048,VRAMCMD(PLANE_A)); stall(4096,off); map_go(0x800,2048,VRAMCMD(PLANE_B)); stall(4096,off); }
+        if(maps==2) { map_go(0,2048,VRAMCMD(PLANE_A)); stall(4096,off); map_go(0x800,2048,VRAMCMD(PLANE_B)); stall(4096,off); }
         else { send_rows(1,off); send_rows(0,off); }        /* the back layer first: what moves there from the front is then never gone */
-        maps=0;
+        send_ends(); maps=0;
     }
     PV(3);
     u16 room=off?512:32;
@@ -339,6 +350,7 @@ static void background(void) {
         u16 q=l; if(l) { split=(TEXTRAM[0x74d]&TEXTRAM[0x7e0+7])>>15; if(split) { q=3; sky=-(s16)((0xc0-TEXTRAM[0x7e0])&0x3ff); } }       /* rows may ask for a second set of these */
         u16 x=(0xc0-TEXTRAM[0x74c+q])&0x3ff,y=TEXTRAM[0x748+q]&0x1ff,pg=TEXTRAM[0x740+q];
         F_PAGES(l)=pg; colx[l]=x>>3; rowy[l]=y>>3; F_POS(l)=(rowy[l]<<8)|colx[l]; hs[l]=-(s16)x; vs[l]=y&255;
+        { u8 h=(y+112)&256?pg>>8:pg; ends[l]=STAGE>=8 || q==3?0:x>>3==64 && h>>4==(l?0:5)?1:(h&15)!=(l?3:8)?0:x>=185 && x<=192?64:!STAGE && x>=81 && x<=88?51:0; }      /* on the first and the last page of the layer, by the middle of the picture: study/ends.py */
     }
     how|=4;      /* the front layer always before the sprites that are not lifted over it, see order() */
     if(newkeys) { newkeys=0; how|=8; for(u16 i=0;i<BGN;i++) { slkey[i]=0xffff; slold[i]=0; } for(u16 i=0;i<128;i++) plhead[i]=0; oq_in=oq_out=0; }

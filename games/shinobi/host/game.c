@@ -124,8 +124,9 @@ AS16 void dma_go(u32 src,u16 words,u32 cmd) {
     CTRL=cmd|0x80;
 }
 AS16 void map_go(u16 at,u16 words,u32 cmd) { F_FIRST=at; dma_go(MAPW+((u32)at<<1),words,cmd); }      /* at: layer<<11 | row<<6 | column */
-static u16 amap[32][64]; static u16 amap_at; static u8 amap_new,flash,dark;     /* see over() */
-static u16 amap_words; static u8 split,split_on; static u16 split_at,split_h; static u8 heli_map;        /* heli_map: amap still holds it */
+u16 amap[32][64]; static u16 amap_at; static u8 amap_new,flash,dark;     /* see over() */
+static u16 amap_words; static volatile u8 slow,prep;    /* slow: the arcade waits for a late picture: a change of scene is seen step by step. prep: it stands still while the first step of one is made ready */
+static u16 amap_to; static u8 split,split_on; static u16 split_at,split_h; static u8 heli_map;        /* heli_map: amap still holds it */
  volatile u16 split_v;     /* see helicopter() */
 static u8 mute,menu; static u8 start_t; static volatile u8 start_new,pad_new;     /* what was pressed since the last look, on either pad */
 static volatile u8 blend; static u8 blend_now,dip;       /* blend: close colours take turns dot by dot. dip: the arcade's second row of switches, as it reads them */
@@ -156,7 +157,7 @@ static void picture2(void);
 /* a stage is being played: someone is, he has a life, and neither the way out nor the count at its end has begun */
 #define PLAYING (!(FLAGS&0x39) && SB(0xd750) && STAGE<6 && fit_now>=8)
 static volatile u8 vbls;        /* pictures the arcade was told of */
-void picture(void) { VLOG; MARK(1); pads(); picture2(); if(!held && !waits) { vbls++; A_VBL=0; } MARK(0x81); }
+void picture(void) { VLOG; MARK(1); pads(); picture2(); if(!held && !waits && !prep) { vbls++; A_VBL=0; } MARK(0x81); }
 #ifdef PROBE
 #define PV(x) { R16(0x2f1008)=(x); R16(0x2f100a)=R8(0xc00008); R16(0x2f100c)=owed; }
 #else
@@ -184,7 +185,7 @@ static void picture2(void) {
 #endif
     waits=0;
     if(split_on) { CTRL=0x40000010; DATA=split_at; }
-    if(!ready) { stat_late++; waits=whole; return; }        /* the game is still working on the next picture */
+    if(!ready) { stat_late++; waits=whole|slow; return; }        /* the game is still working on the next picture */
     u8 want=want_now,off=!want || bigjob || !shown;
     if(!off && whole && maps==1 && jobtiles+rowcost(0)+rowcost(1)>ONCE) {
         /* on the title, more than one blanking has time for. A panel that lands goes from the front layer to the back one, so both change at once.
@@ -224,7 +225,7 @@ static void picture2(void) {
         else { send_rows(1,off); send_rows(0,off); }        /* the back layer first: what moves there from the front is then never gone */
         maps=0;
     }
-    if(amap_new) { amap_new=0; { u16 to=PLANE_A+(amap_at<<7); dma_go((u32)amap[amap_at],amap_words,VRAMCMD(to)); } stall(amap_words*2,off); }
+    if(amap_new) { amap_new=0; { u16 to=amap_to+(amap_at<<7); dma_go((u32)amap[amap_at],amap_words,VRAMCMD(to)); } stall(amap_words*2,off); }
     PV(3);
     u16 room=off?512:CELLS;
     while(cq_out!=cq_in && room--) {
@@ -380,27 +381,77 @@ static void tile_put(u16 t,u16 k,u16 w) { if(tvram[t][k]==w) return; tvram[t][k]
 #define OVT 1944                /* its tiles: 0 full, for a flash, 1-3 black with holes, 4-7 black */
 static const u8 ovof[512]={[0xea]=1,[0xd1]=2,[0xd3]=3,[0xd4]=4};
 #define FLASHDOT 1              /* the dot that rectangle is made of */
-u16 ovn; static u8 ov_on,ov_new; static u16 ovcol,ovrow; static u16 ovv[5],flattr,flcol; static u16 ovtiles[8][16];     /* ovv: the map words */
-AS16 u16 ov_word(u16 v,u8 n) { if(n) { if(n==1 || !(v&0x7ff)) v=ovv[n]; else if(n==2) v=ovv[1]; } return v; }      /* over something of the front layer: all or nothing */
+u16 ovn; static u8 ov_on,ov_new; u16 ovcol,ovrow; static u16 ovv[6],flattr,flcol; static u16 ovtiles[8][16];     /* ovv: the map words */
+/* Three layers are to be seen there, and the console has two. So for as long as it lasts the back layer's plane holds what is seen of both: the front
+   layer's tile where that has no holes, or nothing behind it. The other plane has the change's cells alone. A tile with holes and something behind it
+   stays on the front plane, and has three more made of it, with the change's black dots in them */
+#define NHOLE 400
+static struct { u8 u,k; u16 w; } hole[NHOLE]; static u16 holes[30];     /* those cells, row by row: number of the tile, place in the row, map word */
+#define NUNDER 63
+static struct { u16 w[8]; } under[NUNDER]; static u16 nunder,undone;    /* the map words of such a tile: as it is, black, and with the dots. undone: those before it have been made */
+static u8 ov_back; static s16 ov_h[2],ov_v[2];       /* ov_back: 1 the back plane holds both, 2 the front layer is back on its own, now the back one follows. ov_h, ov_v: the scrolls it was made for */
+static void ov_holes(u16 r,u16 t) {
+    u16 i=holes[r],n=holes[r+1]-i; if(!n) return;
+    u16 *d=amap[(r+ovrow)&31],o=ovcol,black=ovv[1]; const u16 *w=traw[t]; const u8 *g=ovof,*h=(const u8 *)&hole[i];
+    do {
+        u16 u=*h++,k=*h++,v=*(const u16 *)h; h+=2; u16 c=(k+o)&63; if(k>39) k=39;
+        u16 q=g[w[k]&0x1ff]; if(u<NUNDER) v=*(const u16 *)((const u8 *)under+(u<<4)+q+q); else if(q==1 || q==2) v=black;
+        d[c]=v;
+    } while(--n);
+}
+static u8 kind[512];            /* of a text code: 0 to be seen, 5 empty, 0x81-0x84 one of the change's */
+static u16 ovtab[512];         /* a map word for each text code, 0 text */
 static void ov_row(u16 r,u16 q) {       /* the text's row r on the map's row q below the first */
-    u16 *d=amap[(q+ovrow)&31]; const volatile u16 *s=(const volatile u16 *)((u8 *)MAPW+(((q+ovrow)&31)<<7)); const u16 *w=traw[r]; u16 c=ovcol; u8 n=0;
-    for(u16 i=40;i;i--) { n=ovof[*w++&0x1ff]; if(n) d[c]=ov_word(s[c],n); c=(c+1)&63; }
-    if(n) d[c]=ov_word(s[c],n);
+    u16 *d0=amap[(q+ovrow)&31],*d=d0+ovcol,v=0,n=64-ovcol,m; const u16 *w=traw[r],*g=ovtab; if(n>40) n=40; m=40-n;
+    do { v=g[*w++&0x1ff]; *d++=v; } while(--n);
+    if(d==d0+64) d=d0;
+    while(m) { v=g[*w++&0x1ff]; *d++=v; m--; }
+    *d=v; ov_holes(q,r);
 }
 /* the usual step of a change of scene: cells of it, or empty ones, that turn into others of the two. 2: there are others, for text(). 1: the map has changed */
-#define OVWORK 200             /* cells a picture has time for. Rows that are left have their turn in the next one */
-static u16 ovwork; static u32 tpend; static u8 kind[512];            /* of a text code: 0 to be seen, 0x40 empty, 0x81-0x84 one of the change's */
-u32 ov_cells(const volatile u16 *t,u16 *raw,u16 *am,const volatile u16 *mp,u32 col,const u8 *kind,const u16 *ovv);        /* crt.S. Its low word: cells done, high: there are others */
+u32 ov_cells(const volatile u16 *t,u16 *raw,u16 *am,u32 col,const u8 *kind,const u16 *ovv);        /* crt.S. Its low word: cells done, high: there are others */
+void ov_fast(const volatile u16 *t,u16 *raw,const u16 *tab,u32 rows); u16 ov_count(const u16 *raw,const u8 *kind); u16 ov_n; volatile u32 ov_text;
+static u8 ov_about;      /* ov_about: ovn is not the number, only that it is neither none nor all */
 static u8 ov_steps(u16 r,u8 on) {
-    static u16 none[64]; u16 q=(r+ovrow)&31;
-    u32 n=on?ov_cells(TEXTRAM+(r<<6)+24,traw[r],amap[q],(const volatile u16 *)(MAPW+(q<<7)),ovcol<<1,kind,ovv):ov_cells(TEXTRAM+(r<<6)+24,traw[r],none,none,0,kind,ovv);
-    ovwork+=(u16)n; return (n>>16?2:0)|(on && (u16)n?1:0);
+    static u16 none[64];
+    u32 n=ov_cells(TEXTRAM+(r<<6)+24,traw[r],on?amap[(r+ovrow)&31]:none,ovcol<<1,kind,ovv);
+    return (n>>16?2:0)|(on && (u16)n?1:0);
+}
+/* what of the front layer stays on its plane. to: and the back plane's picture is made in amap */
+static void ov_under(u8 two) {
+    u16 last=0; u8 lu=NUNDER; nunder=undone=0; u16 n=0,fy=vs[0]&7,y=((vs[1]&255)-fy+4)>>3,x0=-hs[0],x1=-hs[1]; s16 bx=((s16)(x1&1023)-(s16)(x0&7)+4)>>3,b0=colx[1];
+    ovcol=colx[0]&63; ovrow=rowy[0]&31; if(two) for(u16 i=0;i<2;i++) { ov_h[i]=hs[i]; ov_v[i]=vs[i]; }
+    static u8 ac[41],bc[41]; const u8 *dots=TB->dots; u16 pm=fg_front?0x7fff:0xffff;       /* byte places in a row of the two maps */
+    for(u16 k=0;k<41;k++) { ac[k]=((k+ovcol)&63)<<1; s16 a=bx+(s16)k; if(a<b0) a=b0; else if(a>b0+40) a=b0+40; bc[k]=(a&63)<<1; }
+    #define AT(p,o) (*(__typeof__(p))((u8 *)(p)+(o)))
+    for(u16 i=0;i<29;i++,y++) {
+        const volatile u16 *f=(const volatile u16 *)(MAPW+(((i+ovrow)&31)<<7)),*b=(const volatile u16 *)(MAPW+0x1000+((y&31)<<7)); u16 *d=amap[(i+ovrow)&31]; const u8 *a=ac,*e=bc; holes[i]=n;
+        for(u16 k=0;k<41;k++) {
+            u16 c=*a++,v=AT(f,c),w; if(two) { w=AT(b,(u16)*e); e++; }
+            if(v&0x7ff) {
+                if(two && (!(w&0x7ff) || !(dots[slkey[v&0x7ff]&0x1fff]&1))) w=v&pm;
+                else if(n<NHOLE) {
+                    if(two) { v&=pm; if(v!=last) { last=v; for(lu=0;lu<nunder && under[lu].w[0]!=v;) lu++; if(lu==nunder && lu<NUNDER) { nunder++; under[lu].w[0]=v; under[lu].w[1]=ovv[1]; } } }
+                    hole[n].u=two?lu:NUNDER; hole[n].k=k; hole[n].w=v; n++;
+                }
+            }
+            if(two) AT(d,c)=w;
+        }
+    }
+    holes[29]=n;
 }
 static void ov_copy(u16 q) { u16 r=(q+ovrow)&31; const volatile u32 *s=(const volatile u32 *)(MAPW+(r<<7)); u32 *d=(u32 *)amap[r]; for(u16 k=4;k;k--) { *d++=*s++; *d++=*s++; *d++=*s++; *d++=*s++; *d++=*s++; *d++=*s++; *d++=*s++; *d++=*s++; } }
 static void unit_drop(u16 p);
 static void text(void) {
-    static u8 once; if(!once) { once=1; for(u16 i=0;i<512;i++) kind[i]=ovof[i]?0x80|ovof[i]:!i || blank(i)?0x40:0; }
-    u16 a=F_TEXTDIRTY[0],b=F_TEXTDIRTY[1]; u32 m=(((u32)b<<16)|a|tpend)&0xfffffff; static u8 from; tpend=0; ovwork=0;
+    static u8 once; if(!once) { once=1; for(u16 i=0;i<512;i++) kind[i]=ovof[i]?0x80|ovof[i]:!i || blank(i)?5:0; }
+    u16 a=F_TEXTDIRTY[0],b=F_TEXTDIRTY[1]; static u32 tpend; static u8 prepd; u32 m=(((u32)b<<16)|a|tpend)&0xfffffff; tpend=0;
+    /* the first step of a change: its cells are left alone until the planes and tiles for it are there, or the characters it covers would go before the rest */
+    if(text_all) prep=prepd=0;
+    else if(prep) { tpend=m; prepd=1; return; }
+    else if(prepd) prepd=0;
+    else if((ov_on!=1 || ovn==1120) && (m&0x5555555)==0x5555555) {
+        const volatile u16 *s=TEXTRAM+24; for(u16 i=40;i;i--) { u8 g=ovof[*s++&0x1ff]; if(g>1) { prep=slow=prepd=1; tpend=m; return; } }
+    }
     if(text_all) { m=0xfffffff; tlist=1; ovn=0; ov_on=0;
         { u32 *q=(u32 *)traw; for(u16 i=140;i;i--) { *q++=0; *q++=0; *q++=0; *q++=0; } q=(u32 *)tcell; for(u16 i=140;i;i--) { *q++=0; *q++=0; *q++=0; *q++=0; } }
         for(u16 i=0;i<28;i++) trow[i]=0;
@@ -415,21 +466,25 @@ static void text(void) {
             for(u16 k=0;k<8;k++,v++) { u16 w=*v; if(!w || w==0xfffe || !(m8>>((w>>9)&7)&1)) continue; *v=0xfffe; tile_put(i,k,w); }
         }
     }
-    if(m) for(u16 z=0,r=from;z<28;z++,r=r>=17?r-17:r+11) if(m>>r&1) {
-        if(ovwork>=OVWORK && !text_all) { tpend=m; from=r; break; }
-        m&=~(1UL<<r);
+    if((ov_on==1 || ov_back==1) && m && !text_all) {
+        u32 q=m,b=1; for(u16 r=0;r<28;r++,b<<=1) if(trow[r]) q&=~b;
+        ov_text=0; ov_fast(TEXTRAM+24,traw[0],ovtab,q); m=(m&~q)|ov_text;
+        if(ov_n) { amap_new=1; for(u16 r=0;r<28;r++) if(holes[r]!=holes[r+1] && (q>>r&1)) ov_holes(r,r); if(vs[0]&7) ov_row(27,28); }
+    } else ov_n=0;
+    { u16 n=ov_n; if(n && n<400) { ovn=500; ov_about=1; } else if(n || ov_about) { ov_about=0; ovn=ov_count(traw[0],kind); } }
+    if(m) for(u16 r=0;m;r++,m>>=1) if(m&1) {
         const volatile u16 *s=TEXTRAM+(r<<6)+24,*s0=s+40; u16 *raw=traw[r],*t=tcell[r]; u8 on=ov_on==1,any=ov_steps(r,on); if(!any) continue; if(!(any&2)) s=s0; any&=1;
-        u16 *am=amap[(r+ovrow)&31]; const volatile u16 *mp=(const volatile u16 *)((u8 *)MAPW+(((r+ovrow)&31)<<7));
+        u16 *am=amap[(r+ovrow)&31];
         for(u16 c=0;s<s0;raw++,t++,c++) {
             u16 w=*s++; if(w==*raw) continue;
-            { u8 o=ovof[*raw&0x1ff],n=ovof[w&0x1ff]; *raw=w; if(o!=n) { if(n) { if(!o) ovn++; } else ovn--; if(on) { u16 k=(c+ovcol)&63; am[k]=ov_word(mp[k],n); any=1; } } if(n) w=0; }
+            { u8 o=ovof[*raw&0x1ff],n=ovof[w&0x1ff]; *raw=w; if(o!=n) { if(n) { if(!o) ovn++; } else ovn--; if(on) { u16 k=(c+ovcol)&63; am[k]=n?ovv[n]:0x8000; any=1; } } if(n) w=0; }
             if(!(w&0x1ff) || blank(w&0x1ff)) w=0; else w|=0x8000;
             if(w==*t) continue;
             if(!w) { trow[r]--; tlist=1; } else if(!*t) { trow[r]++; tlist=1; }
             { u16 q=tspot[r][c]; if(q) { q--; tile_put(q>>3,q&7,w); } }
             *t=w;
         }
-        if(any) { amap_new=1; { u8 n=ovof[traw[r][39]&0x1ff]; u16 k=(40+ovcol)&63; am[k]=ov_word(mp[k],n); } if(r==27) { ov_copy(28); ov_row(27,28); } }
+        if(any) { amap_new=1; am[(40+ovcol)&63]=ovv[kind[traw[r][39]&0x1ff]&7]; ov_holes(r,r); if(r==27) ov_row(27,28); }
     }
     text_all=0;
 }
@@ -582,6 +637,7 @@ static void text_room(u8 su) {
     for(u16 i=TEXT2;i<NT;i++) { unit_drop(i); for(u16 k=0;k<8;k++) tvram[i][k]=0xfffe; }
 }
 static void new_fit(void) {
+    slow=1;
     fit_now=fit_want; blend_now=blend; bgn=fit_now==24?HELI:BGN; const struct fit *f=fit=&TB->fits[fit_now+(blend_now?0:TB->nfit)]; u16 i;
     for(i=0;i<192;i++) line[i]=f->line[i];
     for(i=0;i<64;i++) { sline[i]=(u16)line[128+i]<<13; cram[i]=f->cram[i]; }
@@ -598,6 +654,24 @@ static u8 nearest(u16 arc) {
     u16 w=TB->colour[arc&0xfff],best=99; u8 r=1;
     for(u16 i=0;i<56;i++) { if(!(i&15)) continue; u16 c=cram[i],d=0; for(u16 k=1;k<12;k+=4) { s16 x=(s16)((c>>k)&7)-(s16)((w>>k)&7); d+=x<0?-x:x; } if(d<best) { best=d; r=i; } }
     return r;
+}
+/* those tiles, 42 a picture, in amap, to places nothing in view shows */
+static void ov_tiles(void) {
+    static u32 mask[24]; const u32 *from0=(const u32 *)ovtiles; u32 *q=(u32 *)amap,*from=q; u16 to=0,n=0;
+    for(u16 i=0;i<24;i++) { u32 m=from0[8+i]; m|=m>>1; m|=m>>2; mask[i]=(m&0x11111111)*15; }
+    for(u16 z=42;z && undone<nunder;z--,undone++) {
+        u16 *w=under[undone].w; const u32 *m=mask; const volatile u32 *t=(const volatile u32 *)(TILEW+((u32)(slkey[w[0]&0x7ff]&0x1fff)<<5));
+        u16 p=(w[0]>>9)&0x30,b=1; for(u16 i=1;i<16;i++) if(!(cram[p+i]&0xeee)) { b=i; break; }
+        u32 black=b*0x11111111UL;
+        for(u16 g=2;g<5;g++) {
+            u16 s=free_place(); if(!s) { w[g]=g==2?w[1]:w[0]; m+=8; continue; }
+            unplace(s); w[g]=(w[0]&0xf800)|s;
+            for(u16 y=0;y<8;y++,m++) *q++=(t[y]&~*m)|(black&*m);
+            if(n && s==to+n) n++; else { if(n) job((u32)from,n<<4,to<<5,0xffff); from=q-8; to=s; n=1; }
+        }
+    }
+    if(n) job((u32)from,n<<4,to<<5,0xffff);
+    jsrc=0;
 }
 static void ov_fill(u16 *d,const u8 *holes,u8 v) { for(u16 y=0;y<8;y++) { u32 x=0; for(u16 i=0;i<8;i++) x=(x<<4)|(holes[y]>>(7-i)&1?v:0); *(u32 *)d=x; d+=2; } }
 /* The end of the last boss: two black bars close in on him from above and below, the arcade's endless rectangle again. Whole rows of them go on the
@@ -616,14 +690,19 @@ static void bar_edges(void) {
 #define DARKPRI (1UL<<13|1UL<<21|1UL<<24|1UL<<25)       /* where some of the front layer's cells have priority of their own, which the shadow would leave bright: study/darkpri.py */
 static void over(void) {
     static const u8 full[8]={255,255,255,255,255,255,255,255},a[8]={0xba,0xab,0xfc,0x57,0x6a,0x55,0xdb,0xb6},b[8]={0x11,0xb4,0x4a,0x2a,0x95,0x28,0x52,0x4d},d[8]={0x02,0x14,0x50,0x0a,0x40,0x16,0x82,0x29};
-    u8 bars=bar_top || bar_low; u16 bt=bar_top>>8,bb=bar_low?bar_low&255:224; u8 want=flash?2:ovn?1:dark && (fg_front || (DARKPRI>>fit_now&1))?3:bars?4:0;
+    u8 bars=bar_top || bar_low; u16 bt=bar_top>>8,bb=bar_low?bar_low&255:224; u8 want=flash?2:ovn || prep?1:dark && (fg_front || (DARKPRI>>fit_now&1))?3:bars?4:0;
     static u8 dim;      /* amap holds the front layer without priority, and it has not changed since */
     if(textplane || maps==2 || rowdirty[0] || (edges&3) || heli_map || want==1 || want==2 || want==4) dim=0;
     static u32 dkpri,dkrows; u8 heli=heli_map || split; if(want) heli_map=0;       /* rows with priority, and those that were sent without it */
+    static u8 again,black; u8 dirty=rowdirty[0] || rowdirty[1] || edges || ovcol!=(colx[0]&63) || ovrow!=(rowy[0]&31) || (ov_back==1 && (hs[0]!=ov_h[0] || hs[1]!=ov_h[1] || vs[0]!=ov_v[0] || vs[1]!=ov_v[1])); amap_to=PLANE_A; if(want==1) slow=1;
+    if(maps==2 || textplane) { ov_back=0; again=1; }
+    if(want!=1 || maps==2 || textplane || heli) prep=0;
     if(textplane) { ov_on=0; amap_new=0; return; }
+    if(ov_back==2) { ov_back=0; rowdirty[1]=~0UL; }
+    if(want!=1 && ov_back==1) { ov_back=2; rowdirty[1]=0; edges&=3; hs[1]=hs[0]; vs[1]=vs[0]; }
     if(!want) { if(ov_on) { rowdirty[0]|=ov_on==3?dkrows:~0UL; dkrows=0; ov_on=0; amap_new=0; } return; }      /* the FPGA's own map again. The last step in text() asked for amap, whose rows off the screen are old: a jump would bring them into view */
     if(ov_new) {
-        ov_new=0; flcol=0xffff; u8 v=nearest(0); { u16 w=0x8000|((u16)(v>>4)<<13)|OVT; ovv[0]=w; ovv[1]=w+4; for(u16 i=2;i<5;i++) ovv[i]=w+i-1; }
+        ov_new=0; flcol=0xffff; u8 v=nearest(0); { u16 w=0x8000|((u16)(v>>4)<<13)|OVT; ovv[0]=w; ovv[1]=w+4; for(u16 i=2;i<5;i++) ovv[i]=w+i-1; ovv[5]=0x8000; for(u16 i=0;i<512;i++) ovtab[i]=ovof[i]?ovv[ovof[i]]:kind[i]?0x8000:0; }
         v&=15;
         ov_fill(ovtiles[1],a,v); ov_fill(ovtiles[2],b,v); ov_fill(ovtiles[3],d,v); for(u16 i=4;i<8;i++) ov_fill(ovtiles[i],full,v); job((u32)ovtiles[1],112,(OVT+1)<<5,0xffff); jsrc=0;
     }
@@ -651,14 +730,27 @@ static void over(void) {
             ovcol=colx[0]&63; ovrow=rowy[0]&31; bar_t=bt; bar_b=bb; for(u16 i=0;i<29;i++) ov_copy(i);
             bar_rows(); amap_new=1;
         }
-    } else if(ov_on!=1 || maps==2 || rowdirty[0] || (edges&3) || ovcol!=(colx[0]&63) || ovrow!=(rowy[0]&31)) {
-        ovcol=colx[0]&63; ovrow=rowy[0]&31;
-        if(ovn==1120) { u32 x=((u32)ovv[1]<<16)|ovv[1],*q=(u32 *)amap; for(u16 i=128;i;i--) { *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; } }
-        else for(u16 i=0;i<29;i++) { ov_copy(i); ov_row(i<28?i:27,i); }
+    } else if((ovn<1120 || prep) && maps!=2 && !heli && (ov_back!=1 || dirty)) {        /* first the back plane. What is on the front one covers the same until the next picture */
+        ov_under(1); ov_back=1; again=1; amap_to=PLANE_B; amap_new=1; hs[1]=hs[0]; vs[1]=vs[0]; rowdirty[1]=0; edges&=3; if(ov_on==1 || ov_on==4) { rowdirty[0]=0; edges=0; }
+        if(!nunder) prep=0;
+        return;
+    } else if((ovn<1120 || prep) && ov_back==1 && undone<nunder) {
+        ov_tiles(); if(undone==nunder) prep=0; again=1; amap_new=0; hs[1]=hs[0]; vs[1]=vs[0]; rowdirty[1]=0; edges&=3; if(ov_on==1 || ov_on==4) { rowdirty[0]=0; edges=0; }
+        return;
+    } else if(prep) {        /* nothing to do */
+        prep=0; amap_new=0; if(ov_back==1) { hs[1]=hs[0]; vs[1]=vs[0]; rowdirty[1]=0; edges&=3; }
+        if(ov_on==1 || ov_on==4) { rowdirty[0]=0; edges=0; }
+        return;
+    } else if(ovn==1120) {
+        again=1; if(maps!=2 && ov_on==1 && black) amap_new=0;
+        else { u32 x=((u32)ovv[1]<<16)|ovv[1],*q=(u32 *)amap; for(u16 i=128;i;i--) { *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; *q++=x; } black=amap_new=1; }
+    } else if(ov_on!=1 || again || maps==2 || (dirty && ov_back!=1)) {
+        black=again=0; if(ov_back!=1) ov_under(0);
+        for(u16 i=0;i<29;i++) ov_row(i<28?i:27,i);
         amap_new=1;
     }
     if(want==1 && bars) { bar_t=bt; bar_b=bb; bar_rows(); amap_new=1; }     /* the change of scene that follows */
-    rowdirty[0]=0; edges&=~3; ov_on=want;
+    rowdirty[0]=0; edges&=~3; ov_on=want; if(ov_back) { rowdirty[1]=0; edges=0; hs[1]=hs[0]; vs[1]=vs[0]; }
 }
 /* The helicopter of the second boss is wider than the console can draw on a line with sprites, the more so with the score there. Above the dock the front
    layer is empty, so its body, nose and tail go there, with a scroll of their own down to line 174, where an interrupt sets that of the dock again.
@@ -718,7 +810,7 @@ static u8 scene(void) {         /* which choice of colours. The same rules as ke
 }
 static void build2(void) {
     u8 on=held || (SHOWS && (PAGE(0) || PAGE(1))); now++; nsat=0; njobs=0; jobtiles=0; jsrc=0; want_now=on;
-    if(!on) { screen_was=0; valid=0; seen_hud=0; return; }
+    if(!on) { prep=0; screen_was=0; valid=0; seen_hud=0; return; }
     if(!held) fit_want=scene();
     if(!fit || fit_want!=fit_now || blend!=blend_now) { textmany=0; new_fit(); }
     text_room(fit_now==1 || textmany?SPRLESS:SPRUNITS);
@@ -741,8 +833,8 @@ static void build2(void) {
     MARK(0x83); MARK(4); MARK(11); background(); MARK(0x8b); if(!textplane) { MARK(12); text(); MARK(0x8c); MARK(13); text_sprites(); MARK(0x8d); } MARK(0x84);
     MARK(5); amap_words=2048; amap_at=0; background_done(); over(); recolour(); MARK(0x85); MARK(6); if(bar_top || bar_low) bar_edges(); if(fit_now==24) one_palette(); sprites(); MARK(0x86);
     if(nrecol) for(u16 i=0;i<192;i++) recol[i]=0;
-    MARK(7); if(split || fit_now==24) helicopter(); emit(ov_on==1 && (!fg_front || ovn>560)?4:fg_front?2:3);      /* a change of scene covers the characters too. Where the front layer is before them all, from half of it on */
-    MARK(0x87); COUNTS;
+    MARK(7); if(split || fit_now==24) helicopter(); emit(ov_on==1 && (ov_back==1 || !fg_front || ovn>560)?4:fg_front?2:3);      /* a change of scene covers the characters too. Where the front layer is before them all, from half of it on */
+    slow=ovn || ov_back; MARK(0x87); COUNTS;
     if(nsat) sat[nsat-1][1]&=0xff00; else { sat[0][0]=0; sat[0][1]=0; sat[0][2]=0; sat[0][3]=0; }
 }
 static void build(void) {

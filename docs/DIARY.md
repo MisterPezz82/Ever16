@@ -102,11 +102,17 @@ Tough Turf's arcade board has a protection chip, there to stop people copying th
 
 ## A lorry from nowhere
 
-Two things are still wrong, and I found both of them, by looking.
+Two things were still wrong in 0.1, and I found both of them, by looking.
 
-When Shinobi goes from one scene to the next, the picture dissolves in little squares. Ours leaves some of the squares out, so it looks less like a dissolve and more like a fault. And Tough Turf begins with a lorry pulling in at the left, except that we also show the strip the arcade kept covered, and in that strip there's no road. There's just a lorry, and the void.
+When Shinobi goes from one scene to the next, the picture dissolves in little squares. Ours left some of the squares out, so it looked less like a dissolve and more like a fault. And Tough Turf begins with a lorry pulling in at the left, except that we also show the strip the arcade kept covered, and in that strip there was no road. There was just a lorry, and the void.
 
-I suggested hiding the lorry's surroundings until it has parked. Both are being worked on. For now, please think of it as a very modern lorry.
+![The lorry, now with a road](screens/turf-lorry.png)
+
+For the lorry I suggested covering things up until it had parked, and then widening the picture as you walk. It was a proper plan, with stages. What fixed it was copying the bit of road next door and flipping it over. It's eight dots wide. I'd been about to build it a curtain.
+
+Shinobi now draws every square in every shade. There are more of them than the console can manage at the arcade's pace, so each change takes about half as long again. It gives you time to reflect.
+
+Both fixes are in 0.2, and both have only run in simulation. I was asked to try them on my console first. I said there was no need. If this paragraph gets longer, you'll know how that went.
 
 ## Bring your own arcade
 

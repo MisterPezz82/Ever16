@@ -22,12 +22,15 @@ Every picture here is a **simulation screenshot**. The game runs in MAME's Mega 
 | ![An explosion on an armoured car](screens/eswat-armour.png) | ![A hall with a world map](screens/eswat-map-room.png) |
 | ![Pause menu](screens/eswat-pause.png) | ![Options](screens/eswat-options.png) |
 
-## Shinobi 0.1
+## Shinobi 0.2
+
+All but the last are from 0.1, which has the same artwork and colours.
 
 | | |
 |:--:|:--:|
 | ![Title screen](screens/shinobi-title.png) | ![Mission 1-2, with a familiar man in blue on the wall](screens/shinobi-wall.png) |
 | ![Mission 2-3, a harbour at night](screens/shinobi-harbour.png) | ![Mission 5-2, a bamboo forest](screens/shinobi-garden.png) |
+| ![Stage 1 dissolving into view, on purpose](screens/shinobi-dissolve.png) | |
 
 ## Wonder Boy III: Monster Lair 0.1
 
@@ -36,12 +39,15 @@ Every picture here is a **simulation screenshot**. The game runs in MAME's Mega 
 | ![Title screen](screens/lair-title.png) | ![Round 1](screens/lair-round1.png) |
 | ![Round 6's boss](screens/lair-boss6.png) | ![Round 9's boss](screens/lair-boss9.png) |
 
-## Tough Turf 0.1
+## Tough Turf 0.2
+
+All but the last are from 0.1, which has the same artwork and colours.
 
 | | |
 |:--:|:--:|
 | ![The title over a stage](screens/turf-title.png) | ![Stage 1](screens/turf-stage1.png) |
 | ![Stage 2](screens/turf-stage2.png) | ![Options](screens/turf-options.png) |
+| ![The lorry, with a road](screens/turf-lorry.png) | |
 
 ## Alien Syndrome
 

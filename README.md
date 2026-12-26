@@ -4,7 +4,7 @@
 
 **Play Sega System 16 arcade games on a real Mega Drive or Genesis, through a Mega EverDrive Pro.** Six games so far: **Riot City**, **E-SWAT: Cyber Police**, **Alien Syndrome**, **Shinobi**, **Wonder Boy III: Monster Lair** and **Tough Turf**. No 32X, and no arcade cabinet to get up the stairs.
 
-**New in 0.3: Shinobi, Monster Lair and Tough Turf.** If that's what you came for, [the download is here](https://github.com/MisterPezz82/Ever16/releases/latest) and [the list of ROM sets you need is here](#no-games-included-bring-your-own).
+**New in 0.4: Shinobi 0.2 and Tough Turf 0.2.** Shinobi's scenes dissolve properly and Tough Turf's lorry has a road. If you came for those two or Monster Lair, [the download is here](https://github.com/MisterPezz82/Ever16/releases/latest) and [the list of ROM sets you need is here](#no-games-included-bring-your-own).
 
 **[Download Ever16 for SD card](https://github.com/MisterPezz82/Ever16/releases/latest/download/Ever16.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Gallery](docs/GALLERY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
 
@@ -15,11 +15,11 @@ The arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I 
 | ![Two players fighting in the street, stage 1](docs/screens/riot-stage1.png) | ![An officer leaps from a fire escape above a police car](docs/screens/eswat-street.png) |
 | ![A brawl in a casino bar](docs/screens/riot-casino.png) | ![Two armoured officers on a rooftop](docs/screens/eswat-rooftop.png) |
 
-| Shinobi 0.1 | Wonder Boy III: Monster Lair 0.1 |
+| Shinobi 0.2 | Wonder Boy III: Monster Lair 0.1 |
 |:--:|:--:|
 | ![A ninja surrounded by divers in a harbour at night](docs/screens/shinobi-harbour.png) | ![Two players against a boss in a fedora and sunglasses](docs/screens/lair-boss6.png) |
 
-| Tough Turf 0.1 | Alien Syndrome 0.3 |
+| Tough Turf 0.2 | Alien Syndrome 0.3 |
 |:--:|:--:|
 | ![A man standing on a great many barrels](docs/screens/turf-stage2.png) | ![The last boss, a large pink gentleman with a face in his middle](docs/screens/alien-boss7.png) |
 
@@ -48,7 +48,7 @@ Your ROMs never leave your computer. The page is one file, it blocks its own int
 | Wonder Boy III: Monster Lair (set 3, World, System 16B) | `wb33`, including `317-0089.key` | `Monster Lair.s16` |
 | Tough Turf (set 1, US) | `tturfu` | `Tough Turf.s16` |
 
-If your sets are split, drop the parent on too: `shinobi.zip`, `wb3.zip` or `tturf.zip`. **Had Ever16 0.2?** Convert Alien Syndrome again to get its small fix. The new games need the new `s16` folder. Riot City and E-Swat haven't changed.
+If your sets are split, drop the parent on too: `shinobi.zip`, `wb3.zip` or `tturf.zip`. **Had Ever16 0.3?** Convert Shinobi and Tough Turf again with the new converter. Nothing else has changed. **Had 0.2?** Convert Alien Syndrome again too, and copy the `s16` folder for the newer games.
 
 Other versions won't work, and the page will tell you which files are missing, with the quiet patience of a librarian. Please don't ask me where to find ROMs.
 
@@ -80,17 +80,19 @@ The arcade could show thousands of colours. The Mega Drive gets 64 at a time and
 | Alien Syndrome 0.2 | The title, the character select screen and the sound all seem right. When the "go to the exit" sign came up, it flickered and the game dropped frames until the round ended |
 | Alien Syndrome 0.3 | Tested and working, exit sign included |
 | **Alien Syndrome 0.3 with a letter fix, this one** | Working. For a moment, the ranking could show the wrong letters. It doesn't now. The rest is the 0.3 above |
-| **Shinobi 0.1, this one** | "Overall it works fine." The changes between scenes look a bit glitchy |
+| Shinobi 0.1 | "Overall it works fine." The changes between scenes looked a bit glitchy |
+| **Shinobi 0.2, this one** | **Not tried on the console yet.** In simulation, the changes between scenes match the arcade's, only slower |
 | Monster Lair 0.1, first go | A blue screen. Just the blue screen |
 | **Monster Lair 0.1, this one** | "Perfect." I don't know what came over me |
-| **Tough Turf 0.1, this one** | Seems to work, apart from a lorry with no road |
+| Tough Turf 0.1 | Seemed to work, apart from a lorry with no road |
+| **Tough Turf 0.2, this one** | **Not tried on the console yet.** In simulation, the lorry has a road |
 
-So all six games run on my console. I haven't combed through every corner of them, though, and I haven't reported on the new three's sound. For the corners there's simulation, where every stage of all six has been run with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
+So all six games have run on my console, though Shinobi and Tough Turf did it as 0.1. Their 0.2 has only run in simulation. I was offered the chance to test it first and said no need, which I'm sure is how all the great engineers did it. I haven't combed through every corner of them, though, and I haven't reported on the new three's sound. For the corners there's simulation, where every stage of all six has been run with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
 
 ## Known rough edges
 
-- **Shinobi's changes between scenes look glitchy.** The game itself is fine. A fix is being worked on.
-- **Tough Turf opens with a lorry at the left edge of the screen and no road behind it.** It drives in from nowhere, like most of my ideas. That's being worked on too.
+- Shinobi's changes between scenes take about half as long again as the arcade's, with a short pause before each one. In a few stages, someone standing behind a bush or a wall hops in front of it while the picture dissolves.
+- At the very ends of a Tough Turf stage, the last eight dots are a mirror image of the eight next to them. The arcade kept that strip covered, so nobody had drawn it.
 - Shinobi's third boss can need more sprites than the console has. If you use the clone magic there, some of his statues vanish for a second or two.
 - Monster Lair shows the strips at the sides that the arcade hid behind black bars, so things can pop up there, and the picture shifts a little at the end of each platform part. If that bothers you, **SIDE BARS** in the options brings the bars back.
 - In Monster Lair a second player has to be there from the start. The arcade's the same.
