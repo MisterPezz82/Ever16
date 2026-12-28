@@ -12,3 +12,5 @@ __pycache__/
 *.esw
 *.als
 Ever16 converter.html
+*.s1b
+*.s16

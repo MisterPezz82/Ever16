@@ -38,3 +38,7 @@ The full notices are in [NOTICES.txt](NOTICES.txt) and in the download. The Ever
 The screenshots show Sega's, Westone's and Sunsoft's games. They belong to their owners and are excluded from the software licence. Product names are used to say what works with what.
 
 **Think something here is yours and should be credited differently, or shouldn't be here?** Please [open an issue](https://github.com/MisterPezz82/Ever16/issues) and I'll sort it out.
+
+## Ever16 0.5
+
+The shared s1b core continues to use FX68K and T80. See [core licences](games/s1b-core/LICENSES.txt). Claude Code and OpenAI Codex assisted with development, conversion and testing. Gameplay captures in the gallery come from simulation.

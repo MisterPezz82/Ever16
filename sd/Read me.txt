@@ -1,11 +1,23 @@
-EVER16
-Riot City 0.8, E-Swat 0.3, Alien Syndrome 0.3 with a letter fix, Shinobi 0.2,
-Monster Lair 0.1 and Tough Turf 0.2 for the Mega EverDrive Pro, by Pezz 82
+EVER16 0.5 by Pezz 82
 
-You need a Mega Drive or Genesis at 60 Hz, EverDrive OS 4.08 or later, and
-your own MAME ROM sets, one or more of these: riotcity.zip, eswat.zip,
-aliensyn.zip, shinobi5.zip, wb33.zip, tturfu.zip. If your sets are split, you
-also need the parents: shinobi.zip, wb3.zip, tturf.zip. No games are included.
+**Play Sega System 16 games on your Mega Drive or Genesis.** These hybrid ports use the console’s own 68000 and video display processor (VDP) alongside the FPGA in the Mega EverDrive Pro. You need a 60 Hz console, OS 4.08 or newer and your own MAME sets. Remove the 32X.
+
+**Ever16 0.5 adds Golden Axe, Altered Beast, Bay Route and Dynamite Dux.** All ten games are supported by one download. If you have 0.4, keep your six converted games and merge the new `MEGA` folder to add the shared `s1b` core.
+
+| Game | Version | MAME set | Parent for split sets | File |
+|---|---|---|---|---|
+| Golden Axe | 0.3 | `goldnaxe3d` | `goldnaxe` | `Golden Axe.s1b` |
+| Altered Beast | 0.2 | `altbeast5d` | `altbeast` | `Altered Beast.s1b` |
+| Bay Route | 0.1 | `bayrouted` | `bayroute` | `Bay Route.s1b` |
+| Dynamite Dux | 0.1 | `dduxd` | `ddux` | `Dynamite Dux.s1b` |
+| Shinobi | 0.2 | `shinobi5` | `shinobi` | `Shinobi.s16` |
+| Wonder Boy III: Monster Lair | 0.1 | `wb33` | `wb3` | `Monster Lair.s16` |
+| Tough Turf | 0.2 | `tturfu` | `tturf` | `Tough Turf.s16` |
+| Alien Syndrome | 0.3 | `aliensyn` | — | `Alien Syndrome.als` |
+| Riot City | 0.8 | `riotcity` | — | `Riot City.rct` |
+| E-Swat | 0.3 | `eswat` | — | `E-Swat.esw` |
+
+Keep the key files in the ZIPs. Monster Lair needs `317-0089.key` and E-Swat needs `317-0130.key`.
 
 1. Back up your SD card.
 2. Copy the MEGA folder here onto the root of the card. Merge it with the
@@ -18,11 +30,12 @@ also need the parents: shinobi.zip, wb3.zip, tturf.zip. No games are included.
 A, B and C are the arcade's buttons. Start joins in, and pauses during a game.
 C on the title screen opens the options.
 
-Had Ever16 0.3? Convert Shinobi and Tough Turf again for their fixes.
-Had 0.2? Convert Alien Syndrome again too.
 
-All six games have run on my console. Shinobi and Tough Turf did it as 0.1.
-Their 0.2 has only run in simulation so far.
+**Save directly to your card.** In desktop Chrome or Edge, enter a folder name (default Sega System 16) and select **Choose location**. Pick the parent folder outside MEGA and confirm. Leave the name blank to use an existing folder directly. Drop in your ZIPs, then save the converted games together. Existing files are skipped and new files are verified after writing. You can also download each game manually.
 
-Help, source and credits: https://github.com/MisterPezz82/Ever16
-Licences: NOTICES.txt
+**Optional SD check.** Back up your card, open `Ever16 converter.html` and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
+
+I’ve tried the four new games on hardware. Expect a few bugs. The Mega Drive’s VDP still draws every frame, and in **Golden Axe** a few sprites flicker when things get busy. Some letters between levels also lose their inner detail and look solid. If you spot a problem, please tell me the game, stage, console model and what was happening. A photo or short clip helps.
+
+https://github.com/MisterPezz82/Ever16
+Licences in NOTICES.txt

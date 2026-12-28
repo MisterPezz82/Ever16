@@ -117,3 +117,15 @@ Both fixes are in 0.2, and both have only run in simulation. I was asked to try 
 ## Bring your own arcade
 
 I can't give you the games, so there's a converter. It's a single web page that runs on your own PC, and it makes exactly the file I've got or it doesn't make one at all. If a file's missing, it tells you which one. I find it a bit smug.
+
+## Four more games, one more core
+
+The first enemy I killed in Golden Axe gave me a sound effect that lasted considerably longer than the enemy. The music carried on underneath it. A fix for a stuck FM note passed every test we threw at it. I killed the first enemy again. BEEEEEP.
+
+The recorded sounds gave us a better lead. The game asks for eight consecutive pages of samples. The setting we were using sent those reads beyond the end of the loaded sound data. The sound test had quietly been using the right setting all along. That’s one more reason I keep getting the Mega Drive out.
+
+Golden Axe, Altered Beast, Bay Route and Dynamite Dux now share one FPGA file. That brings us to ten games across five cores. The new one uses 14,511 of the FPGA’s 15,408 logic elements. The cartridge scales sprites and runs the arcade CPU and sound board. The Mega Drive still has to get everything onto the screen through its own VDP.
+
+You can see where it runs out of room in a busy Golden Axe fight. A few sprites flicker. The writing between levels needs another look too. Some of the letters have their middles filled in.
+
+I also wanted to know which files on my SD card needed doing again. The 0.5 converter can now check an entire games folder locally. If you already converted everything with 0.4, the answer is none of them.

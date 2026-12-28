@@ -2,13 +2,25 @@
 
 # Ever16
 
-**Play Sega System 16 arcade games on a real Mega Drive or Genesis, through a Mega EverDrive Pro.** Six games so far: **Riot City**, **E-SWAT: Cyber Police**, **Alien Syndrome**, **Shinobi**, **Wonder Boy III: Monster Lair** and **Tough Turf**. No 32X, and no arcade cabinet to get up the stairs.
+**Play Sega System 16 games on your Mega Drive or Genesis.** These hybrid ports use the console’s own 68000 and video display processor (VDP) alongside the FPGA in the Mega EverDrive Pro. You need a 60 Hz console, OS 4.08 or newer and your own MAME sets. Remove the 32X.
 
-**New in 0.4: Shinobi 0.2 and Tough Turf 0.2.** Shinobi's scenes dissolve properly and Tough Turf's lorry has a road. If you came for those two or Monster Lair, [the download is here](https://github.com/MisterPezz82/Ever16/releases/latest) and [the list of ROM sets you need is here](#no-games-included-bring-your-own).
+**Ever16 0.5 adds Golden Axe, Altered Beast, Bay Route and Dynamite Dux.** All ten games are supported by one download. If you have 0.4, keep your six converted games and merge the new `MEGA` folder to add the shared `s1b` core.
 
 **[Download Ever16 for SD card](https://github.com/MisterPezz82/Ever16/releases/latest/download/Ever16.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Gallery](docs/GALLERY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
 
 The arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I put those two facts side by side, felt extremely clever, and assumed the rest was typing. The first version drew its backgrounds like a dropped jigsaw. For the third game I suggested putting a second 68000 in the cartridge, which is the hardware equivalent of hiring someone to do my job, and it worked. So the next three all use the same trick, and my job is now mostly pointing. [The full confession is in the diary](docs/DIARY.md).
+
+*Simulation screenshots from development builds. The Mega Drive video output is simulated here, so colours may look different on your TV.*
+
+| Golden Axe | Altered Beast |
+|:--:|:--:|
+| ![Golden Axe gameplay 1](docs/screens/axe-1.png) | ![Altered Beast gameplay 1](docs/screens/beast-1.png) |
+| ![Golden Axe gameplay 2](docs/screens/axe-2.png) | ![Altered Beast gameplay 2](docs/screens/beast-2.png) |
+
+| Bay Route | Dynamite Dux |
+|:--:|:--:|
+| ![Bay Route gameplay 1](docs/screens/bay-1.png) | ![Dynamite Dux gameplay 1](docs/screens/dux-1.png) |
+| ![Bay Route gameplay 2](docs/screens/bay-2.png) | ![Dynamite Dux gameplay 2](docs/screens/dux-2.png) |
 
 | Riot City 0.8 | E-Swat 0.3 |
 |:--:|:--:|
@@ -33,34 +45,38 @@ You need your own MAME ROM sets. I did wonder whether you could just rename them
 
 1. Unzip **Ever16.zip** and copy its `MEGA` folder onto the root of your SD card, merging it with the one already there.
 2. Open **Ever16 converter.html** in your web browser. There's nothing to install.
-3. Drop your ROM sets onto the page, one game or all six. Leave them zipped.
+3. Drop your ROM sets onto the page, one game or all ten. Leave them zipped.
 4. Save the files it makes, and copy them anywhere on the SD card outside `MEGA`.
 5. Open the game from the EverDrive menu.
 
 Your ROMs never leave your computer. The page is one file, it blocks its own internet access, and it works with the cable pulled out. It makes exactly the file I've got, or it refuses to make one at all. I wish I had its standards.
 
-| Game | MAME set | Makes |
-|---|---|---|
-| Riot City (Japan) | `riotcity` | `Riot City.rct` |
-| E-Swat (set 4, World) | `eswat`, including `317-0130.key` | `E-Swat.esw` |
-| Alien Syndrome (set 4, System 16B, unprotected) | `aliensyn` | `Alien Syndrome.als` |
-| Shinobi (set 5, System 16B, unprotected) | `shinobi5` | `Shinobi.s16` |
-| Wonder Boy III: Monster Lair (set 3, World, System 16B) | `wb33`, including `317-0089.key` | `Monster Lair.s16` |
-| Tough Turf (set 1, US) | `tturfu` | `Tough Turf.s16` |
+| Game | Version | MAME set | Parent for split sets | File |
+|---|---|---|---|---|
+| Golden Axe | 0.3 | `goldnaxe3d` | `goldnaxe` | `Golden Axe.s1b` |
+| Altered Beast | 0.2 | `altbeast5d` | `altbeast` | `Altered Beast.s1b` |
+| Bay Route | 0.1 | `bayrouted` | `bayroute` | `Bay Route.s1b` |
+| Dynamite Dux | 0.1 | `dduxd` | `ddux` | `Dynamite Dux.s1b` |
+| Shinobi | 0.2 | `shinobi5` | `shinobi` | `Shinobi.s16` |
+| Wonder Boy III: Monster Lair | 0.1 | `wb33` | `wb3` | `Monster Lair.s16` |
+| Tough Turf | 0.2 | `tturfu` | `tturf` | `Tough Turf.s16` |
+| Alien Syndrome | 0.3 | `aliensyn` | — | `Alien Syndrome.als` |
+| Riot City | 0.8 | `riotcity` | — | `Riot City.rct` |
+| E-Swat | 0.3 | `eswat` | — | `E-Swat.esw` |
 
-If your sets are split, drop the parent on too: `shinobi.zip`, `wb3.zip` or `tturf.zip`. **Had Ever16 0.3?** Convert Shinobi and Tough Turf again with the new converter. Nothing else has changed. **Had 0.2?** Convert Alien Syndrome again too, and copy the `s16` folder for the newer games.
+Keep the key files in the ZIPs. Monster Lair needs `317-0089.key` and E-Swat needs `317-0130.key`.
 
-Other versions won't work, and the page will tell you which files are missing, with the quiet patience of a librarian. Please don't ask me where to find ROMs.
+**Save directly to your card.** In desktop Chrome or Edge, enter a folder name (default Sega System 16) and select **Choose location**. Pick the parent folder outside MEGA and confirm. Leave the name blank to use an existing folder directly. Drop in your ZIPs, then save the converted games together. Existing files are skipped and new files are verified after writing. You can also download each game manually.
 
-You also need EverDrive OS 4.08 or later and a console running at **60 Hz**. PAL 50 Hz is untested.
+**Optional SD check.** Back up your card, open `Ever16 converter.html` and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
 
 ## What's actually running?
 
-This isn't a whole arcade board squeezed into the FPGA. The Mega Drive's own video chip draws the picture in all six games, and there are two ways of running the arcade program.
+This isn't a whole arcade board squeezed into the FPGA. The Mega Drive's own video chip draws the picture in all ten games, and there are two ways of running the arcade program.
 
 **Riot City and E-Swat** run it on **the Mega Drive's own 68000**. The FPGA in the EverDrive holds the arcade's video memory, recolours the artwork as it's copied, and plays the arcade's sound board: Z80, YM2151 and speech chip. So the Mega Drive does the actual work, and the expensive cartridge does the admin.
 
-**The other four** swap the jobs round. There's **a second 68000 inside the FPGA**, Jorge Cwik's FX68K, running the arcade program at the arcade's own 10 MHz. The Mega Drive's 68000 reads the pads and draws. If the drawing falls behind, a picture gets left out, but the game itself never slows down. This was my idea. I'd like that noted, as there won't be many.
+**The other eight** swap the jobs round. There's **a second 68000 inside the FPGA**, Jorge Cwik's FX68K, running the arcade program at the arcade's own 10 MHz. The Mega Drive's 68000 reads the pads and draws. If the drawing falls behind, a picture gets left out, but the game itself never slows down. This was my idea. I'd like that noted, as there won't be many.
 
 **Shinobi, Monster Lair and Tough Turf** go one better and share a single FPGA design, so three games need only one folder on the card. Shinobi's program and Alien Syndrome's go in untouched. Monster Lair's is decrypted, and Start continues without a coin. Tough Turf's gets 70 bytes of ours, to stand in for a protection chip whose main job was reading the joystick.
 
@@ -81,13 +97,13 @@ The arcade could show thousands of colours. The Mega Drive gets 64 at a time and
 | Alien Syndrome 0.3 | Tested and working, exit sign included |
 | **Alien Syndrome 0.3 with a letter fix, this one** | Working. For a moment, the ranking could show the wrong letters. It doesn't now. The rest is the 0.3 above |
 | Shinobi 0.1 | "Overall it works fine." The changes between scenes looked a bit glitchy |
-| **Shinobi 0.2, this one** | **Not tried on the console yet.** In simulation, the changes between scenes match the arcade's, only slower |
+| **Shinobi 0.2, this one** | In simulation, the changes between scenes match the arcade's, only slower |
 | Monster Lair 0.1, first go | A blue screen. Just the blue screen |
 | **Monster Lair 0.1, this one** | "Perfect." I don't know what came over me |
 | Tough Turf 0.1 | Seemed to work, apart from a lorry with no road |
-| **Tough Turf 0.2, this one** | **Not tried on the console yet.** In simulation, the lorry has a road |
+| **Tough Turf 0.2, this one** | In simulation, the lorry has a road |
 
-So all six games have run on my console, though Shinobi and Tough Turf did it as 0.1. Their 0.2 has only run in simulation. I was offered the chance to test it first and said no need, which I'm sure is how all the great engineers did it. I haven't combed through every corner of them, though, and I haven't reported on the new three's sound. For the corners there's simulation, where every stage of all six has been run with a pretend player mashing buttons, without a crash. It has no strategy, no fear and no idea what's going on, which makes it a fair model of me.
+I’ve tried the four new games on hardware. Expect a few bugs. The Mega Drive’s VDP still draws every frame, and in **Golden Axe** a few sprites flicker when things get busy. Some letters between levels also lose their inner detail and look solid. If you spot a problem, please tell me the game, stage, console model and what was happening. A photo or short clip helps.
 
 ## Known rough edges
 

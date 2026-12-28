@@ -2,6 +2,22 @@
 
 [Home](../README.md)
 
+## New in 0.5
+
+*Simulation screenshots from development builds. The Mega Drive video output is simulated here, so colours may look different on your TV.*
+
+| Golden Axe | Altered Beast |
+|:--:|:--:|
+| ![Golden Axe gameplay 1](screens/axe-1.png) | ![Altered Beast gameplay 1](screens/beast-1.png) |
+| ![Golden Axe gameplay 2](screens/axe-2.png) | ![Altered Beast gameplay 2](screens/beast-2.png) |
+
+| Bay Route | Dynamite Dux |
+|:--:|:--:|
+| ![Bay Route gameplay 1](screens/bay-1.png) | ![Dynamite Dux gameplay 1](screens/dux-1.png) |
+| ![Bay Route gameplay 2](screens/bay-2.png) | ![Dynamite Dux gameplay 2](screens/dux-2.png) |
+
+## Earlier games
+
 Every picture here is a **simulation screenshot**. The game runs in MAME's Mega Drive, with a script or a simulated FPGA standing in for the EverDrive, and some were started at a later stage. A real console through a real telly will look a little different.
 
 ## Riot City 0.8

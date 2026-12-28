@@ -7,7 +7,7 @@ Setting it up, explained slowly, because that's how I need it.
 ## First run
 
 1. You need a Mega Drive or Genesis running at **60 Hz**, a **Mega EverDrive Pro** with OS 4.08 or later, and one or two controllers. PAL 50 Hz is untested.
-2. Back up the card. Unzip the download and merge its `MEGA` folder into the root of the card. If your file manager wants to replace the whole folder, copy just `rct`, `esw`, `als` and `s16` into the existing `MEGA/edapp`.
+2. Back up the card. Unzip the download and merge its `MEGA` folder into the root of the card. If your file manager wants to replace the whole folder, copy just `rct`, `esw`, `als`, `s16` and `s1b` into the existing `MEGA/edapp`.
 3. Make the game files with **Ever16 converter.html**, as below, and copy them anywhere outside `MEGA`.
 
 ```text
@@ -26,6 +26,7 @@ SD card/
 │       │   ├── app.md
 │       │   ├── config.txt
 │       │   └── mapper.rbf
+│       ├── s1b/        Golden Axe, Altered Beast, Bay Route and Dynamite Dux
 │       └── s16/        Shinobi, Monster Lair and Tough Turf
 │           ├── app.md
 │           ├── config.txt
@@ -36,25 +37,40 @@ SD card/
     ├── Alien Syndrome.als
     ├── Shinobi.s16
     ├── Monster Lair.s16
-    └── Tough Turf.s16
+    ├── Tough Turf.s16
+    ├── Golden Axe.s1b
+    ├── Altered Beast.s1b
+    ├── Bay Route.s1b
+    └── Dynamite Dux.s1b
 ```
 
 4. Eject safely, insert the card with the power off and open the game from the EverDrive menu. Open the game, not `app.md`.
 
 ## The converter
 
+**Save directly to your card.** In desktop Chrome or Edge, enter a folder name (default Sega System 16) and select **Choose location**. Pick the parent folder outside MEGA and confirm. Leave the name blank to use an existing folder directly. Drop in your ZIPs, then save the converted games together. Existing files are skipped and new files are verified after writing. You can also download each game manually.
+
+**Optional SD check.** Back up your card, open `Ever16 converter.html` and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
+
 Open **Ever16 converter.html** in a web browser and drop your MAME ZIP files onto it. It checks them, makes the game file and gives you a **Save** button. It's been tested in Chrome and Edge on Windows. Current Firefox and Safari should work, but I haven't tried them.
 
 - It needs one of these MAME sets for each game you want. The key files are part of the set.
 
-| Game | Set | Parent |
-|---|---|---|
-| Riot City | `riotcity` | |
-| E-Swat | `eswat`, set 4, World, with `317-0130.key` | |
-| Alien Syndrome | `aliensyn`, set 4, System 16B, unprotected | |
-| Shinobi | `shinobi5`, set 5, System 16B, unprotected | `shinobi` |
-| Monster Lair | `wb33`, set 3, World, with `317-0089.key` | `wb3` |
-| Tough Turf | `tturfu`, set 1, US | `tturf` |
+| Game | Version | MAME set | Parent for split sets | File |
+|---|---|---|---|---|
+| Golden Axe | 0.3 | `goldnaxe3d` | `goldnaxe` | `Golden Axe.s1b` |
+| Altered Beast | 0.2 | `altbeast5d` | `altbeast` | `Altered Beast.s1b` |
+| Bay Route | 0.1 | `bayrouted` | `bayroute` | `Bay Route.s1b` |
+| Dynamite Dux | 0.1 | `dduxd` | `ddux` | `Dynamite Dux.s1b` |
+| Shinobi | 0.2 | `shinobi5` | `shinobi` | `Shinobi.s16` |
+| Wonder Boy III: Monster Lair | 0.1 | `wb33` | `wb3` | `Monster Lair.s16` |
+| Tough Turf | 0.2 | `tturfu` | `tturf` | `Tough Turf.s16` |
+| Alien Syndrome | 0.3 | `aliensyn` | — | `Alien Syndrome.als` |
+| Riot City | 0.8 | `riotcity` | — | `Riot City.rct` |
+| E-Swat | 0.3 | `eswat` | — | `E-Swat.esw` |
+
+Keep the key files in the ZIPs. Monster Lair needs `317-0089.key` and E-Swat needs `317-0130.key`.
+
 
 - If your collection is split, drop the parent's ZIP on as well. Merged sets are fine.
 - Files are recognised by their contents, so their names don't matter.
@@ -65,7 +81,7 @@ Prefer a command line? With Node 18 or later and the source from this page: `nod
 
 ## Pad
 
-All six games are for one or two players, on free play. In Shinobi you take turns, each with your own pad.
+All ten games are for one or two players, on free play. In Shinobi you take turns, each with your own pad.
 
 | Mega Drive | In the game |
 |---|---|
@@ -80,6 +96,10 @@ All six games are for one or two players, on free play. In Shinobi you take turn
 | Shinobi | Ninja magic | Attack | Jump |
 | Monster Lair | Jump | Shoot | Jump |
 | Tough Turf | Punch | Kick | Jump |
+| Golden Axe | Magic | Attack | Jump |
+| Altered Beast | Punch | Kick | Jump |
+| Bay Route | Fire | Jump | Change weapon |
+| Dynamite Dux | Strike | Strike | Jump |
 
 - **Tough Turf:** A and B together duck. B and C together do a flying kick.
 - **Monster Lair:** on the title, Start on pad 1 begins a game for one and Start on pad 2 a game for two. Nobody can join in later. The arcade's just as unfriendly.
@@ -125,4 +145,4 @@ Up and down choose, left and right change, and **Start** leaves. Apart from dith
 
 If the menu doesn't recognise the file at all, check for OS 4.08 or later, and for an accidental `MEGA/MEGA` folder.
 
-To uninstall, delete `MEGA/edapp/rct`, `MEGA/edapp/esw`, `MEGA/edapp/als`, `MEGA/edapp/s16` and the game files.
+To uninstall, delete `MEGA/edapp/rct`, `MEGA/edapp/esw`, `MEGA/edapp/als`, `MEGA/edapp/s16`, `MEGA/edapp/s1b` and the game files.
