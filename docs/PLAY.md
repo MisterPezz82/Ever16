@@ -8,7 +8,7 @@ Setting it up, explained slowly, because that's how I need it.
 
 1. You need a Mega Drive or Genesis running at **60 Hz**, a **Mega EverDrive Pro** with OS 4.08 or later, and one or two controllers. PAL 50 Hz is untested.
 2. Back up the card. Unzip the download and merge its `MEGA` folder into the root of the card. If your file manager wants to replace the whole folder, copy just `rct`, `esw`, `als`, `s16` and `s1b` into the existing `MEGA/edapp`.
-3. Make the game files with **Ever16 converter.html**, as below, and copy them anywhere outside `MEGA`.
+3. Use the [online converter](https://misterpezz82.github.io/Ever16/) or **Ever16 converter.html** from the ZIP to make your game files, and copy them anywhere outside `MEGA`.
 
 ```text
 SD card/
@@ -50,9 +50,9 @@ SD card/
 
 **Save directly to your card.** In desktop Chrome or Edge, enter a folder name (default Sega System 16) and select **Choose location**. Pick the parent folder outside MEGA and confirm. Leave the name blank to use an existing folder directly. Drop in your ZIPs, then save the converted games together. Existing files are skipped and new files are verified after writing. You can also download each game manually.
 
-**Optional SD check.** Back up your card, open `Ever16 converter.html` and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
+**Optional SD check.** Back up your card, open either converter and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
 
-Open **Ever16 converter.html** in a web browser and drop your MAME ZIP files onto it. It checks them, makes the game file and gives you a **Save** button. It's been tested in Chrome and Edge on Windows. Current Firefox and Safari should work, but I haven't tried them.
+[Open the online converter](https://misterpezz82.github.io/Ever16/) or open **Ever16 converter.html** from the ZIP. Drop your MAME ZIP files onto it. It checks them, makes the game file and gives you a **Save** button. It's been tested in Chrome and Edge on Windows. Current Firefox and Safari should work, but I haven't tried them.
 
 - It needs one of these MAME sets for each game you want. The key files are part of the set.
 

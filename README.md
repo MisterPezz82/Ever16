@@ -6,7 +6,7 @@
 
 **Ever16 0.5 adds Golden Axe, Altered Beast, Bay Route and Dynamite Dux.** All ten games are supported by one download. If you have 0.4, keep your six converted games and merge the new `MEGA` folder to add the shared `s1b` core.
 
-**[Download Ever16 for SD card](https://github.com/MisterPezz82/Ever16/releases/latest/download/Ever16.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Gallery](docs/GALLERY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
+**[Open the online converter](https://misterpezz82.github.io/Ever16/)** · **[Download Ever16 for SD card](https://github.com/MisterPezz82/Ever16/releases/latest/download/Ever16.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Gallery](docs/GALLERY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
 
 The arcade board has a 68000 processor. The Mega Drive has a 68000 processor. I put those two facts side by side, felt extremely clever, and assumed the rest was typing. The first version drew its backgrounds like a dropped jigsaw. For the third game I suggested putting a second 68000 in the cartridge, which is the hardware equivalent of hiring someone to do my job, and it worked. So the next three all use the same trick, and my job is now mostly pointing. [The full confession is in the diary](docs/DIARY.md).
 
@@ -44,12 +44,12 @@ These are **simulation screenshots**, taken with the game running in an emulated
 You need your own MAME ROM sets. I did wonder whether you could just rename them. You can't. The artwork has to be cut up for the console, some of the programs have to be adapted, two have to be decrypted first, and I have been gently asked to stop having ideas. The download has a converter that does the lot.
 
 1. Unzip **Ever16.zip** and copy its `MEGA` folder onto the root of your SD card, merging it with the one already there.
-2. Open **Ever16 converter.html** in your web browser. There's nothing to install.
+2. [Open the online converter](https://misterpezz82.github.io/Ever16/) or open **Ever16 converter.html** from the ZIP to work offline.
 3. Drop your ROM sets onto the page, one game or all ten. Leave them zipped.
 4. Save the files it makes, and copy them anywhere on the SD card outside `MEGA`.
 5. Open the game from the EverDrive menu.
 
-Your ROMs never leave your computer. The page is one file, it blocks its own internet access, and it works with the cable pulled out. It makes exactly the file I've got, or it refuses to make one at all. I wish I had its standards.
+Both versions process your ROMs locally in your browser. The online page works after you disconnect, as long as you keep it open. You still need the download for the MEGA folder on a new card. It makes exactly the file I've got, or it refuses to make one at all. I wish I had its standards.
 
 | Game | Version | MAME set | Parent for split sets | File |
 |---|---|---|---|---|
@@ -68,7 +68,7 @@ Keep the key files in the ZIPs. Monster Lair needs `317-0089.key` and E-Swat nee
 
 **Save directly to your card.** In desktop Chrome or Edge, enter a folder name (default Sega System 16) and select **Choose location**. Pick the parent folder outside MEGA and confirm. Leave the name blank to use an existing folder directly. Drop in your ZIPs, then save the converted games together. Existing files are skipped and new files are verified after writing. You can also download each game manually.
 
-**Optional SD check.** Back up your card, open `Ever16 converter.html` and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
+**Optional SD check.** Back up your card, open either converter and choose **Check SD folder**. Select your games folder. The page compares files and subfolders against this pack offline, even if you renamed a game. It can update recognised Shinobi and Tough Turf 0.1 files directly. For earlier Alien Syndrome builds, drop in your `aliensyn.zip` first. Chrome and Edge can replace each recognised old file after you confirm. Other browsers offer a download. Unknown or modified files stay untouched. This checks game files only. Merge `MEGA` separately.
 
 ## What's actually running?
 
